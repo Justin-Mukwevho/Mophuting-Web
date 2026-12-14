@@ -15,7 +15,7 @@ const STORE_CONFIG = {
   deliveryZones: [
     {
       id: "platinum-core",
-      label: "Platinum / Silver Ave (Local)",
+      label: "Platinum & Silver Ave",
       distanceKm: 0.9,
       etaMins: "15–25 min",
       tier: "local",
@@ -39,7 +39,7 @@ const STORE_CONFIG = {
     },
     {
       id: "gugulethu-everest",
-      label: "Gugulethu / Everest",
+      label: "Gugulethu & Everest",
       distanceKm: 3.3,
       etaMins: "25–35 min",
       tier: "extended",
@@ -47,7 +47,7 @@ const STORE_CONFIG = {
     },
     {
       id: "geduld-cbd",
-      label: "Geduld / Springs Central",
+      label: "Geduld & Springs Central",
       distanceKm: 4.6,
       etaMins: "30–40 min",
       tier: "extended",
@@ -55,9 +55,9 @@ const STORE_CONFIG = {
     },
     {
       id: "out-of-range",
-      label: "Outside Springs Radius (6+ km — Collect Only)",
+      label: "Outside Springs delivery area (Pickup only)",
       distanceKm: 6.8,
-      etaMins: "Call & Collect",
+      etaMins: "Pickup",
       tier: "out",
       keywords: ["kwa-thema", "kwathema", "tsakane", "brakpan", "nigel", "benoni"]
     }
@@ -77,17 +77,17 @@ const STORE_CONFIG = {
 const MENU_CATEGORIES = [
   {
     id: "kotas",
-    title: "Main Menu (Kotas)",
+    title: "Kotas",
     shortTitle: "Kotas",
     defaultImg: "images/kota-beef.jpg",
-    subtitle: "Classic kasi kotas built to order",
+    subtitle: "Freshly quartered loaf filled to order",
     items: [
       { id: "k1", num: "01", name: "Kota 1", desc: "Bread, Atchar, Chips", price: 20, img: "images/kota-classic.jpg" },
       { id: "k2", num: "02", name: "Kota 2", desc: "Bread, Atchar, French, Chips", price: 23, img: "images/kota-classic.jpg" },
       { id: "k3", num: "03", name: "Kota 3", desc: "Bread, Atchar, Cheese, Chips, French", price: 28, img: "images/kota-cheese.jpg" },
       { id: "k4", num: "04", name: "Kota 4", desc: "Bread, Atchar, Cheese", price: 25, img: "images/kota-cheese.jpg" },
       { id: "k5", num: "05", name: "Kota 5", desc: "Bread, Atchar, French, Cheese, Vienna, Chips", price: 38, img: "images/kota-cheese.jpg" },
-      { id: "k6", num: "06", name: "Kota 6", desc: "Bread, Atchar, French, Cheese, Russian, Chips", price: 48, img: "images/kota-russian.jpg" },
+      { id: "k6", num: "06", name: "Kota 6", desc: "Bread, Atchar, French, Cheese, Russian, Chips", price: 48, img: "images/kota-russian.jpg", featured: true },
       { id: "k7", num: "07", name: "Kota 7", desc: "Bread, Atchar, Russian, Chips", price: 35, img: "images/kota-russian.jpg" },
       { id: "k8", num: "08", name: "Kota 8", desc: "Bread, Atchar, French, Cheese, Chicken Pattie, Chips", price: 40, img: "images/kota-chicken.jpg" },
       { id: "k9", num: "09", name: "Kota 9", desc: "Bread, Atchar, French, Cheese, Beef Pattie, Chips", price: 45, img: "images/kota-beef.jpg" },
@@ -96,19 +96,19 @@ const MENU_CATEGORIES = [
       { id: "k12", num: "12", name: "Kota 12", desc: "Bread, Atchar, French, Cheese, Vienna, Russian, Chips", price: 52, img: "images/kota-russian.jpg" },
       { id: "k13", num: "13", name: "Kota 13", desc: "Bread, Atchar, French, Cheese, Chicken Pattie, Vienna, Russian, Chips", price: 62, img: "images/kota-chicken.jpg" },
       { id: "k14", num: "14", name: "Kota 14", desc: "Bread, Atchar, French, Cheese, Beef Pattie, Vienna, Russian, Chips", price: 67, img: "images/kota-beef.jpg" },
-      { id: "k15", num: "15", name: "Kota 15", desc: "Bread, Atchar, French, Cheese, Egg, Beef Pattie, Russian, Vienna, Chips", price: 75, img: "images/kota-beef.jpg" }
+      { id: "k15", num: "15", name: "Kota 15", desc: "Bread, Atchar, French, Cheese, Egg, Beef Pattie, Russian, Vienna, Chips", price: 75, img: "images/kota-beef.jpg", featured: true }
     ]
   },
   {
     id: "dagwoods",
-    title: "Dagwood Menu",
+    title: "Dagwoods",
     shortTitle: "Dagwoods",
     defaultImg: "images/dagwood-deluxe.jpg",
-    subtitle: "Stacked fresh with toasted bread and crisp lettuce",
+    subtitle: "Toasted triple-decker sandwiches with crisp lettuce",
     items: [
       { id: "d1", num: "01", name: "Dagwood 1", desc: "Lettuce, Chicken Pattie, Cheese, Egg", price: 40, img: "images/dagwood-chicken.jpg" },
       { id: "d2", num: "02", name: "Dagwood 2", desc: "Lettuce, Chicken Pattie, Cheese, Egg, Chips", price: 50, img: "images/dagwood-chicken.jpg" },
-      { id: "d3", num: "03", name: "Dagwood 3", desc: "Lettuce, Chicken Pattie, Double Cheese, Egg, Onion Ring, Chips", price: 65, img: "images/dagwood-deluxe.jpg" },
+      { id: "d3", num: "03", name: "Dagwood 3", desc: "Lettuce, Chicken Pattie, Double Cheese, Egg, Onion Ring, Chips", price: 65, img: "images/dagwood-deluxe.jpg", featured: true },
       { id: "d4", num: "04", name: "Dagwood 4", desc: "Lettuce, Double Chicken Pattie, Double Cheese, Double Egg, Onion Ring, Chips", price: 90, img: "images/dagwood-deluxe.jpg" },
       { id: "d5", num: "05", name: "Dagwood 5", desc: "Lettuce, Double Beef Pattie, Double Cheese, Double Egg, Onion Ring, Chips", price: 100, img: "images/dagwood-beef.jpg" },
       { id: "d6", num: "06", name: "Dagwood 6", desc: "Lettuce, Beef Pattie, Cheese, Egg", price: 50, img: "images/dagwood-beef.jpg" },
@@ -120,7 +120,7 @@ const MENU_CATEGORIES = [
     title: "Hot Food",
     shortTitle: "Hot Food",
     defaultImg: "images/pap-steak.jpg",
-    subtitle: "Starch options: Pap, Ting, Mabele, Rice, or Ledambi",
+    subtitle: "Served with pap, ting, mabele, rice, or ledambi",
     items: [
       { id: "h1", num: "01", name: "Steak and Fries", desc: "Flame-grilled steak served with chips", price: 75, img: "images/steak-fries.jpg" },
       { id: "h2", num: "02", name: "Quarter Leg and Fries", desc: "Seasoned chicken quarter leg with chips", price: 70, img: "images/chicken-quarter.jpg" },
@@ -128,7 +128,7 @@ const MENU_CATEGORIES = [
       { id: "h4", num: "04", name: "Steak and 2 Chicken Wings", desc: "Grilled steak paired with 2 wings", price: 80, img: "images/steak-fries.jpg" },
       { id: "h5", num: "05", name: "Quarter Leg", desc: "Single chicken quarter leg", price: 45, img: "images/chicken-quarter.jpg" },
       { id: "h6", num: "06", name: "Chicken Wing", desc: "Single chicken wing", price: 15, img: "images/chicken-wings.jpg" },
-      { id: "h7", num: "07", name: "Pap, Steak, 2 Salads and Gravy", desc: "Full plate with pap, steak, 2 salads, and gravy", price: 80, img: "images/pap-steak.jpg" },
+      { id: "h7", num: "07", name: "Pap, Steak, 2 Salads and Gravy", desc: "Full plate with pap, steak, 2 salads, and gravy", price: 80, img: "images/pap-steak.jpg", featured: true },
       { id: "h8", num: "08", name: "Pap, Quarter Leg, 2 Salads and Gravy", desc: "Full plate with pap, quarter leg, 2 salads, and gravy", price: 75, img: "images/pap-chicken.jpg" },
       { id: "h9", num: "09", name: "Ledambi Dumpling, 2 Salads and Stew", desc: "Steamed dumpling served with 2 salads and stew", price: 80, img: "images/dumpling-stew.jpg" },
       { id: "h10", num: "10", name: "Pap / Mabele / Rice", desc: "Single starch portion", price: 15, img: "images/starch-bowl.jpg" },
@@ -140,7 +140,7 @@ const MENU_CATEGORIES = [
     title: "Extras",
     shortTitle: "Extras",
     defaultImg: "images/chips.jpg",
-    subtitle: "Add to any kota, dagwood, or plate",
+    subtitle: "Sides and extra fillings",
     items: [
       { id: "e1", num: "01", name: "Cheese Slice", desc: "Extra slice of cheddar cheese", price: 5, img: "images/cheese.jpg" },
       { id: "e2", num: "02", name: "Egg", desc: "Fresh fried egg", price: 7, img: "images/fried-egg.jpg" },
@@ -157,10 +157,10 @@ const MENU_CATEGORIES = [
   },
   {
     id: "refreshments",
-    title: "Refreshments",
+    title: "Drinks",
     shortTitle: "Drinks",
     defaultImg: "images/soda-can.jpg",
-    subtitle: "Ice-cold cans, bottles, and water",
+    subtitle: "Chilled cans, water, and 2L bottles",
     items: [
       { id: "r1", num: "01", name: "Assorted Can 500ml", desc: "Coke, Fanta, Sprite, Stoney, or Twist (500ml)", price: 15, img: "images/soda-can.jpg" },
       { id: "r2", num: "02", name: "Assorted Can 300ml", desc: "Chilled 300ml soft drink can", price: 12, img: "images/soda-can.jpg" },

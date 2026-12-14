@@ -1,15 +1,45 @@
-const STORAGE_KEY = "mophuting_orders_v4";
-const MENU_STORAGE_KEY = "mophuting_menu_v2";
-const FALLBACK_IMG_DATA =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23FAF6F0'/%3E%3Cpath d='M36 66h48l-5 18H41z' fill='%23D84315' opacity='0.85'/%3E%3Cpath d='M34 58c4-12 48-12 52 0z' fill='%23FFB300'/%3E%3C/svg%3E";
+const STORAGE_KEY = "mophuting_orders_v5";
+const MENU_STORAGE_KEY = "mophuting_menu_v3";
 const SETTINGS_STORAGE_KEY = "mophuting_settings_v1";
 const ACTIVE_ORDER_KEY = "mophuting_active_order_v1";
 
+const INITIAL_SECTION_LIMIT = 4;
+const QUICK_ADDON_IDS = ["e1", "e2", "e5", "e6", "e10"];
+
+const FALLBACK_IMG_DATA =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23F6F5F2'/%3E%3Ccircle cx='60' cy='60' r='22' fill='%23E5E0D8'/%3E%3C/svg%3E";
+
 const ORDER_STAGES = [
-  { key: "received", label: "Received", desc: "Order logged and waiting for the kitchen." },
-  { key: "preparing", label: "Preparing", desc: "Kitchen is making your food fresh." },
-  { key: "out", label: "On the Way", collectLabel: "Ready to Collect", desc: "Driver is on the way to your address.", collectDesc: "Your order is packed and ready at the counter." },
-  { key: "delivered", label: "Delivered", collectLabel: "Collected", desc: "Delivered. Auto-finalizes after 15 minutes if no issue is reported.", collectDesc: "Collected at the counter. Enjoy your meal." }
+  {
+    key: "received",
+    label: "Received",
+    headline: "Order received",
+    desc: "The kitchen has your order."
+  },
+  {
+    key: "preparing",
+    label: "Preparing",
+    headline: "Preparing your order",
+    desc: "Your food is being made fresh."
+  },
+  {
+    key: "out",
+    label: "On the way",
+    collectLabel: "Ready for pickup",
+    headline: "Out for delivery",
+    collectHeadline: "Ready for pickup",
+    desc: "Your driver is heading to your address.",
+    collectDesc: "Your order is packed at the counter."
+  },
+  {
+    key: "delivered",
+    label: "Delivered",
+    collectLabel: "Picked up",
+    headline: "Delivered",
+    collectHeadline: "Picked up",
+    desc: "Enjoy your meal.",
+    collectDesc: "Enjoy your meal."
+  }
 ];
 
 function buildSeedOrders() {
@@ -17,11 +47,11 @@ function buildSeedOrders() {
   return [
     {
       id: 1037,
-      name: "zanele D.".replace(/^z/, "Z"),
+      name: "Zanele D.",
       phone: "073 604 1182",
       address: "",
       zoneId: "platinum-core",
-      zoneLabel: "Call & Collect",
+      zoneLabel: "Pickup",
       distanceKm: 0,
       notes: "Extra spice on chips",
       payment: "Cash",
@@ -69,7 +99,7 @@ function buildSeedOrders() {
       phone: "076 512 3904",
       address: "",
       zoneId: "platinum-core",
-      zoneLabel: "Call & Collect",
+      zoneLabel: "Pickup",
       distanceKm: 0,
       notes: "",
       payment: "Cash",
@@ -93,9 +123,9 @@ function buildSeedOrders() {
       phone: "083 219 7741",
       address: "112 Platinum Ext 2",
       zoneId: "platinum-core",
-      zoneLabel: "Platinum / Silver Ave (Local)",
+      zoneLabel: "Platinum & Silver Ave",
       distanceKm: 0.9,
-      notes: "Gate is brown next to salon",
+      notes: "Brown gate next to salon",
       payment: "Card Machine",
       fulfillment: "delivery",
       items: [
@@ -115,11 +145,11 @@ function buildSeedOrders() {
       id: 1041,
       name: "Lerato M.",
       phone: "072 441 8820",
-      address: "42 Platinum Rd (near tuckshop)",
+      address: "42 Platinum Rd, near tuckshop",
       zoneId: "platinum-core",
-      zoneLabel: "Platinum / Silver Ave (Local)",
+      zoneLabel: "Platinum & Silver Ave",
       distanceKm: 0.9,
-      notes: "No atchar on Kota 6 please",
+      notes: "No atchar on Kota 6",
       payment: "Cash",
       fulfillment: "delivery",
       items: [
@@ -141,7 +171,7 @@ function buildSeedOrders() {
       phone: "081 309 1142",
       address: "18 Silver Ave, Platinum",
       zoneId: "platinum-core",
-      zoneLabel: "Platinum / Silver Ave (Local)",
+      zoneLabel: "Platinum & Silver Ave",
       distanceKm: 0.9,
       notes: "",
       payment: "Card Machine",
@@ -189,7 +219,7 @@ function buildSeedOrders() {
       phone: "071 338 9201",
       address: "",
       zoneId: "platinum-core",
-      zoneLabel: "Call & Collect",
+      zoneLabel: "Pickup",
       distanceKm: 0,
       notes: "Mabele instead of pap if available",
       payment: "Cash",
@@ -212,7 +242,7 @@ function buildSeedOrders() {
 
 function getDefaultSettings() {
   return {
-    storeMode: "auto", // "auto" | "open" | "closed"
+    storeMode: "auto",
     freeDeliveryThreshold: STORE_CONFIG.freeDeliveryThreshold,
     deliveryFee: STORE_CONFIG.deliveryFee,
     extendedDeliveryFee: STORE_CONFIG.extendedDeliveryFee,
@@ -230,7 +260,7 @@ function loadSettings() {
       }
     }
   } catch (e) {
-    // Ignore storage read errors
+    // Fallback to defaults
   }
   return getDefaultSettings();
 }
@@ -239,7 +269,7 @@ function saveSettings() {
   try {
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(state.settings));
   } catch (e) {
-    // Ignore storage write errors
+    // Ignore storage errors
   }
 }
 
@@ -264,7 +294,7 @@ function saveMenuCategories() {
   try {
     localStorage.setItem(MENU_STORAGE_KEY, JSON.stringify(state.categories));
   } catch (e) {
-    // Ignore storage quota errors
+    // Ignore storage errors
   }
 }
 
@@ -276,7 +306,7 @@ function loadOrders() {
       if (Array.isArray(parsed)) return parsed;
     }
   } catch (e) {
-    // Fallback to seed data if storage is unavailable
+    // Fallback to seed data
   }
   return buildSeedOrders();
 }
@@ -289,7 +319,7 @@ function loadActiveOrderId(orders) {
       if (orders.some((o) => o.id === id)) return id;
     }
   } catch (e) {
-    // Ignore storage read errors
+    // Ignore storage errors
   }
   return null;
 }
@@ -302,7 +332,7 @@ function saveActiveOrderId() {
       localStorage.removeItem(ACTIVE_ORDER_KEY);
     }
   } catch (e) {
-    // Ignore storage write errors
+    // Ignore storage errors
   }
 }
 
@@ -311,34 +341,25 @@ const initialOrders = loadOrders();
 const state = {
   role: "customer",
   cart: {},
+  itemNotes: [],
+  expandedCategories: {},
+  detailItem: null,
+  detailQty: 1,
+  detailAddons: {},
   fulfillment: "delivery",
   selectedZoneId: STORE_CONFIG.deliveryZones[0].id,
   searchQuery: "",
-  kitchenFilter: "all",
+  kitchenFilter: "active",
   managerTab: "analytics",
   managerOrderFilter: "all",
   cmsCategory: "all",
   cmsSearch: "",
-  simulatedOffline: false,
-  offlineQueuedCount: 0,
   issueFormOpen: false,
   settings: loadSettings(),
   categories: loadMenuCategories(),
   orders: initialOrders,
   activeOrderId: loadActiveOrderId(initialOrders)
 };
-
-let toastTimer = null;
-function showToast(message) {
-  const el = document.getElementById("appToast");
-  if (!el) return;
-  el.textContent = message;
-  el.classList.remove("hidden");
-  if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    el.classList.add("hidden");
-  }, 2800);
-}
 
 const allItemsMap = {};
 const itemCategoryMap = {};
@@ -356,6 +377,18 @@ function rebuildItemsMap() {
 
 rebuildItemsMap();
 
+let toastTimer = null;
+function showToast(message) {
+  const el = document.getElementById("appToast");
+  if (!el) return;
+  el.textContent = message;
+  el.classList.remove("hidden");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.add("hidden");
+  }, 2600);
+}
+
 function escapeHtml(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
@@ -367,17 +400,6 @@ function escapeHtml(str) {
 
 function nowTimeString() {
   return new Date().toTimeString().slice(0, 5);
-}
-
-function isOfflineMode() {
-  const browserOffline = typeof navigator !== "undefined" && navigator.onLine === false;
-  return state.simulatedOffline || browserOffline;
-}
-
-function recordMutation() {
-  if (isOfflineMode()) {
-    state.offlineQueuedCount += 1;
-  }
 }
 
 function saveOrders() {
@@ -422,19 +444,20 @@ function getStageLabel(order, stageIndex) {
   return stage.label;
 }
 
+function getStageHeadline(order, stageIndex) {
+  const stage = ORDER_STAGES[stageIndex] || ORDER_STAGES[0];
+  if (order.fulfillment === "collect" && stage.collectHeadline) {
+    return stage.collectHeadline;
+  }
+  return stage.headline || stage.label;
+}
+
 function getStageDesc(order, stageIndex) {
   const stage = ORDER_STAGES[stageIndex] || ORDER_STAGES[0];
   if (order.fulfillment === "collect" && stage.collectDesc) {
     return stage.collectDesc;
   }
   return stage.desc;
-}
-
-function getRemainingFinalizeMins(order) {
-  if (order.stageIndex < 3 || order.finalized) return 0;
-  if (!order.deliveredAtMs) return STORE_CONFIG.autoFinalizeMinutes;
-  const elapsedMins = (Date.now() - order.deliveredAtMs) / 60000;
-  return Math.max(0, Math.ceil(STORE_CONFIG.autoFinalizeMinutes - elapsedMins));
 }
 
 function checkAutoFinalizations() {
@@ -470,43 +493,14 @@ function isStoreCurrentlyOpen() {
   return currentMins >= openH * 60 + openM && currentMins < closeH * 60 + closeM;
 }
 
-function updateNetworkStatusBar() {
-  const btn = document.getElementById("toggleOfflineBtn");
-  const textEl = document.getElementById("networkStatusText");
-  const iconWrap = document.getElementById("networkIconWrap");
-  const offline = isOfflineMode();
-
-  btn.classList.toggle("offline", offline);
-  btn.classList.toggle("online", !offline);
-  iconWrap.innerHTML = `<i data-lucide="${offline ? "wifi-off" : "wifi"}" class="icon"></i>`;
-
-  if (offline) {
-    const q = state.offlineQueuedCount;
-    textEl.textContent = q > 0 ? `Offline Mode · ${q} Queued Locally` : "Offline Mode · Local Queue Active";
-  } else {
-    textEl.textContent = "Low-Data Sync Ready";
-  }
+function updateOfflineBanner() {
+  const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+  document.getElementById("offlineBanner").classList.toggle("hidden", !offline);
 }
 
-function updateRoleBadges() {
-  const kitchenCount = state.orders.filter(
-    (o) => o.stageIndex < 2 || (o.fulfillment === "collect" && o.stageIndex === 2)
-  ).length;
-  const driverCount = state.orders.filter(
-    (o) => o.fulfillment === "delivery" && o.stageIndex === 2
-  ).length;
-  const openIssues = state.orders.filter((o) => o.issue && !o.issue.resolved).length;
-
-  document.getElementById("roleKitchenCount").textContent = String(kitchenCount);
-  document.getElementById("roleDriverCount").textContent = String(driverCount);
-
-  const mgrBadge = document.getElementById("roleManagerBadge");
-  if (openIssues > 0) {
-    mgrBadge.textContent = String(openIssues);
-    mgrBadge.classList.remove("hidden");
-  } else {
-    mgrBadge.classList.add("hidden");
-  }
+function updateRoleAlertDot() {
+  const openIssues = state.orders.some((o) => o.issue && !o.issue.resolved);
+  document.getElementById("roleManagerBadge").classList.toggle("hidden", !openIssues);
 }
 
 function updateStoreStatus() {
@@ -514,27 +508,45 @@ function updateStoreStatus() {
   const dayConfig = STORE_CONFIG.hours[now.getDay()];
   const isOpen = isStoreCurrentlyOpen();
 
-  const pill = document.getElementById("storeStatus");
+  const statusEl = document.getElementById("storeStatus");
   if (state.settings.storeMode === "closed") {
-    pill.textContent = "Orders Paused";
+    statusEl.textContent = "Paused";
   } else {
-    pill.textContent = isOpen ? "Open Now" : "Closed";
+    statusEl.textContent = isOpen ? "Open" : "Closed";
   }
-  pill.className = `status-pill ${isOpen ? "open" : "closed"}`;
+  statusEl.className = `store-status-text ${isOpen ? "" : "closed"}`.trim();
 
   const todayHours = document.getElementById("todayHours");
-  todayHours.innerHTML = `<i data-lucide="clock" class="icon"></i> Today (${dayConfig.label}): ${dayConfig.open} – ${dayConfig.close}`;
+  todayHours.textContent = isOpen
+    ? `Closes ${dayConfig.close}`
+    : `${dayConfig.open} – ${dayConfig.close}`;
 
   const ruleBanner = document.getElementById("deliveryRuleBanner");
-  ruleBanner.innerHTML = `Free delivery on <strong>${formatRand(state.settings.freeDeliveryThreshold)}+</strong> · ${formatRand(state.settings.deliveryFee)} under ${formatRand(state.settings.freeDeliveryThreshold)} around Platinum`;
+  ruleBanner.textContent = `${formatRand(state.settings.deliveryFee)} delivery · Free over ${formatRand(state.settings.freeDeliveryThreshold)}`;
+}
+
+function getFeaturedItems() {
+  const list = [];
+  state.categories.forEach((cat) => {
+    cat.items.forEach((item) => {
+      if (item.featured) list.push({ cat, item });
+    });
+  });
+  return list.slice(0, 4);
 }
 
 function renderCategories() {
   const tabsEl = document.getElementById("categoryTabs");
-  tabsEl.innerHTML = state.categories
+  const hasPopular = getFeaturedItems().length > 0;
+  const tabs = [
+    ...(hasPopular ? [{ id: "popular", title: "Popular" }] : []),
+    ...state.categories.map((c) => ({ id: c.id, title: c.title }))
+  ];
+
+  tabsEl.innerHTML = tabs
     .map(
-      (cat, idx) =>
-        `<a href="#${cat.id}" class="cat-tab ${idx === 0 ? "active" : ""}" data-cat="${cat.id}">${escapeHtml(cat.title)}</a>`
+      (tab, idx) =>
+        `<a href="#${tab.id}" class="cat-tab ${idx === 0 ? "active" : ""}" data-cat="${tab.id}">${escapeHtml(tab.title)}</a>`
     )
     .join("");
 
@@ -551,9 +563,63 @@ function renderCategories() {
   });
 }
 
+function renderMenuItemCard(item, cat) {
+  const qty = state.cart[item.id] || 0;
+  const imgSrc = escapeHtml(item.img || (cat && cat.defaultImg) || FALLBACK_IMG_DATA);
+
+  let mediaOverlay = "";
+  if (!item.soldOut) {
+    if (qty === 0) {
+      mediaOverlay = `<button class="quick-add-btn" type="button" data-action="inc" data-id="${item.id}" aria-label="Add ${escapeHtml(item.name)}">+</button>`;
+    } else {
+      mediaOverlay = `
+        <div class="card-qty-pill tabular">
+          <button class="qty-btn" type="button" data-action="dec" data-id="${item.id}" aria-label="Decrease">−</button>
+          <span class="qty-count">${qty}</span>
+          <button class="qty-btn" type="button" data-action="inc" data-id="${item.id}" aria-label="Increase">+</button>
+        </div>
+      `;
+    }
+  }
+
+  return `
+    <article class="menu-card ${item.soldOut ? "sold-out" : ""}" data-open-item="${item.id}">
+      <div class="item-info">
+        <h3 class="item-name">${escapeHtml(item.name)}</h3>
+        <p class="item-desc">${escapeHtml(item.desc)}</p>
+        <div class="item-price-row tabular">
+          <span class="item-price">${formatRand(item.price)}</span>
+          ${item.soldOut ? `<span class="sold-out-label">Sold out</span>` : ""}
+        </div>
+      </div>
+      <div class="item-media">
+        <img class="item-thumb" src="${imgSrc}" alt="${escapeHtml(item.name)}" width="108" height="108" loading="lazy" decoding="async" data-fallback-img="1" />
+        ${mediaOverlay}
+      </div>
+    </article>
+  `;
+}
+
 function renderMenu() {
   const container = document.getElementById("menuContainer");
   const q = state.searchQuery.trim().toLowerCase();
+
+  let popularHtml = "";
+  if (!q) {
+    const featured = getFeaturedItems();
+    if (featured.length > 0) {
+      popularHtml = `
+        <section id="popular" class="menu-section">
+          <div class="section-header">
+            <h2 class="section-title">Popular</h2>
+          </div>
+          <div class="menu-list">
+            ${featured.map(({ item, cat }) => renderMenuItemCard(item, cat)).join("")}
+          </div>
+        </section>
+      `;
+    }
+  }
 
   const sectionsHtml = state.categories
     .map((cat) => {
@@ -565,57 +631,45 @@ function renderMenu() {
       );
       if (filtered.length === 0) return "";
 
-      const itemsHtml = filtered
-        .map((item) => {
-          const qty = state.cart[item.id] || 0;
-          let actionHtml = "";
-          if (item.soldOut) {
-            actionHtml = `<button class="btn-soldout" type="button" disabled>Sold Out</button>`;
-          } else if (qty === 0) {
-            actionHtml = `<button class="btn-add" type="button" data-action="inc" data-id="${item.id}">+ Add</button>`;
-          } else {
-            actionHtml = `<div class="qty-control">
-                 <button class="qty-btn" type="button" data-action="dec" data-id="${item.id}" aria-label="Decrease">−</button>
-                 <span class="qty-count tabular">${qty}</span>
-                 <button class="qty-btn" type="button" data-action="inc" data-id="${item.id}" aria-label="Increase">+</button>
-               </div>`;
-          }
+      const isExpanded = Boolean(q || state.expandedCategories[cat.id]);
+      const visibleItems = isExpanded
+        ? filtered
+        : filtered.slice(0, INITIAL_SECTION_LIMIT);
+      const hiddenCount = filtered.length - visibleItems.length;
 
-          const imgSrc = escapeHtml(item.img || cat.defaultImg || FALLBACK_IMG_DATA);
-
-          return `
-          <article class="menu-card ${item.soldOut ? "sold-out" : ""}">
-            <img class="item-thumb" src="${imgSrc}" alt="${escapeHtml(item.name)}" width="74" height="74" loading="lazy" decoding="async" data-fallback-img="1" />
-            <div class="item-info">
-              <div class="item-top">
-                <span class="item-num tabular">${escapeHtml(item.num)}</span>
-                <h3 class="item-name">${escapeHtml(item.name)}</h3>
-              </div>
-              <p class="item-desc">${escapeHtml(item.desc)}</p>
-            </div>
-            <div class="item-action">
-              <span class="item-price tabular">${formatRand(item.price)}</span>
-              ${actionHtml}
-            </div>
-          </article>
-        `;
-        })
-        .join("");
+      const moreBtnHtml =
+        hiddenCount > 0
+          ? `<div class="section-more-wrap">
+               <button class="btn-show-more" type="button" data-expand-cat="${cat.id}">
+                 Show ${hiddenCount} more
+               </button>
+             </div>`
+          : !q && state.expandedCategories[cat.id] && filtered.length > INITIAL_SECTION_LIMIT
+          ? `<div class="section-more-wrap">
+               <button class="btn-show-more" type="button" data-collapse-cat="${cat.id}">
+                 Show less
+               </button>
+             </div>`
+          : "";
 
       return `
-      <section id="${cat.id}" class="menu-section">
-        <div class="section-header">
-          <h2 class="section-title">${escapeHtml(cat.title)}</h2>
-          <p class="section-subtitle">${escapeHtml(cat.subtitle)}</p>
-        </div>
-        <div class="menu-list">${itemsHtml}</div>
-      </section>
-    `;
+        <section id="${cat.id}" class="menu-section">
+          <div class="section-header">
+            <h2 class="section-title">${escapeHtml(cat.title)}</h2>
+            <p class="section-subtitle">${escapeHtml(cat.subtitle)}</p>
+          </div>
+          <div class="menu-list">
+            ${visibleItems.map((item) => renderMenuItemCard(item, cat)).join("")}
+          </div>
+          ${moreBtnHtml}
+        </section>
+      `;
     })
     .join("");
 
   container.innerHTML =
-    sectionsHtml || `<div class="empty-state">No menu items match "${escapeHtml(state.searchQuery)}".</div>`;
+    popularHtml + sectionsHtml ||
+    `<div class="empty-state">No items match "${escapeHtml(state.searchQuery)}".</div>`;
 }
 
 function calculateDeliveryPricing(subtotal, fulfillment, zoneId) {
@@ -678,8 +732,8 @@ function updateCartBar() {
   const remaining = state.settings.freeDeliveryThreshold - subtotal;
   document.getElementById("cartBarHint").textContent =
     remaining > 0
-      ? `Add ${formatRand(remaining)} more for free Platinum delivery`
-      : "Free local delivery unlocked around Platinum";
+      ? `Add ${formatRand(remaining)} more for free delivery`
+      : "Free delivery unlocked";
 }
 
 function updateActiveOrderBanner() {
@@ -694,25 +748,96 @@ function updateActiveOrderBanner() {
 
   const subEl = document.getElementById("activeOrderSub");
   if (order.issue && !order.issue.resolved) {
-    subEl.textContent = "Issue logged — Manager reviewing your ticket";
-  } else if (order.stageIndex === 3 && !order.finalized) {
-    const mins = getRemainingFinalizeMins(order);
-    subEl.textContent = `15m confirmation window active (${mins}m left to report any issue)`;
-  } else if (order.finalized) {
-    subEl.textContent = "Order finalized · Thank you for supporting Mma Mophuting's Kitchen";
+    subEl.textContent = "We're reviewing your message";
+  } else if (order.stageIndex === 3) {
+    subEl.textContent = "Completed";
+  } else if (order.fulfillment === "collect") {
+    subEl.textContent = "Pickup at 7527 Silver Avenue";
   } else {
-    subEl.textContent = "Tap Track Order to view live kitchen & delivery progress";
+    const zone = getZoneById(order.zoneId);
+    subEl.textContent = `Estimated arrival ${zone.etaMins}`;
   }
 
   banner.classList.remove("hidden");
 }
 
+/* ================= ITEM DETAIL SHEET (PROGRESSIVE DISCLOSURE) ================= */
+function openItemDetailModal(itemId) {
+  const item = allItemsMap[itemId];
+  if (!item || item.soldOut) return;
+
+  state.detailItem = item;
+  state.detailQty = 1;
+  state.detailAddons = {};
+
+  const catId = itemCategoryMap[itemId];
+  const cat = state.categories.find((c) => c.id === catId);
+
+  document.getElementById("checkoutView").classList.add("hidden");
+  document.getElementById("trackerView").classList.add("hidden");
+  document.getElementById("lookupView").classList.add("hidden");
+  document.getElementById("itemDetailView").classList.remove("hidden");
+
+  document.getElementById("modalTitle").textContent = item.name;
+  const imgEl = document.getElementById("detailImg");
+  imgEl.src = item.img || (cat && cat.defaultImg) || FALLBACK_IMG_DATA;
+  imgEl.alt = item.name;
+  document.getElementById("detailDesc").textContent = item.desc;
+  document.getElementById("detailNoteInput").value = "";
+
+  const showAddons = catId === "kotas" || catId === "dagwoods" || catId === "hot-food";
+  const addonsSection = document.getElementById("detailAddonsSection");
+  if (showAddons) {
+    const addonItems = QUICK_ADDON_IDS.map((id) => allItemsMap[id]).filter(
+      (a) => a && !a.soldOut
+    );
+    if (addonItems.length > 0) {
+      addonsSection.classList.remove("hidden");
+      document.getElementById("detailAddonsList").innerHTML = addonItems
+        .map(
+          (a) => `
+            <label class="addon-option tabular">
+              <span class="addon-option-left">
+                <input type="checkbox" data-detail-addon="${a.id}" />
+                <span>${escapeHtml(a.name)}</span>
+              </span>
+              <span>+${formatRand(a.price)}</span>
+            </label>
+          `
+        )
+        .join("");
+    } else {
+      addonsSection.classList.add("hidden");
+    }
+  } else {
+    addonsSection.classList.add("hidden");
+  }
+
+  updateItemDetailFooter();
+  document.getElementById("checkoutModal").classList.remove("hidden");
+}
+
+function updateItemDetailFooter() {
+  if (!state.detailItem) return;
+  let addonsTotal = 0;
+  for (const [addonId, checked] of Object.entries(state.detailAddons)) {
+    if (checked && allItemsMap[addonId]) {
+      addonsTotal += allItemsMap[addonId].price;
+    }
+  }
+  const lineTotal = (state.detailItem.price + addonsTotal) * state.detailQty;
+  document.getElementById("detailQtyText").textContent = String(state.detailQty);
+  document.getElementById("confirmDetailAddBtn").textContent =
+    `Add ${state.detailQty} to order · ${formatRand(lineTotal)}`;
+}
+
+/* ================= CHECKOUT & TRACKER ================= */
 function populateZoneSelect() {
   const sel = document.getElementById("deliveryZoneSelect");
   sel.innerHTML = STORE_CONFIG.deliveryZones
     .map(
       (z) =>
-        `<option value="${z.id}" ${z.id === state.selectedZoneId ? "selected" : ""}>${escapeHtml(z.label)} (~${z.distanceKm} km)</option>`
+        `<option value="${z.id}" ${z.id === state.selectedZoneId ? "selected" : ""}>${escapeHtml(z.label)}</option>`
     )
     .join("");
 }
@@ -726,43 +851,35 @@ function renderDistanceCalcBox(subtotal) {
     state.selectedZoneId
   );
 
+  box.classList.toggle("out-of-range", outOfRange);
+
+  if (outOfRange) {
+    box.innerHTML = `
+      <span>Outside our 5 km delivery area</span>
+      <button class="btn-secondary btn-sm" type="button" data-switch-collect="1">Switch to pickup</button>
+    `;
+    return;
+  }
+
   const queryDest = encodeURIComponent(
     addr ? `${addr}, Springs, Gauteng` : `${zone.label}, Springs, Gauteng`
   );
   const origin = encodeURIComponent(STORE_CONFIG.address);
   const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${queryDest}`;
 
-  box.classList.toggle("out-of-range", outOfRange);
-
-  if (outOfRange) {
-    box.innerHTML = `
-      <div class="distance-box-top">
-        <strong style="color: var(--status-closed);">Outside 5 km Delivery Radius (~${zone.distanceKm} km)</strong>
-        <button class="btn-secondary btn-sm" type="button" data-switch-collect="1">Switch to Call &amp; Collect</button>
-      </div>
-      <div class="muted-note">To keep food hot and low-cost without live courier surcharges, orders beyond 5 km are Call &amp; Collect at 7527 Silver Ave.</div>
-    `;
-    return;
-  }
-
-  const feeRuleText =
+  const feeText =
     deliveryFee === 0
-      ? `Free delivery applied (${formatRand(freeThreshold)}+ order)`
-      : `${formatRand(deliveryFee)} distance fee (Free on ${formatRand(freeThreshold)}+)`;
+      ? "Free delivery"
+      : `${formatRand(deliveryFee)} delivery (free over ${formatRand(freeThreshold)})`;
 
   box.innerHTML = `
-    <div class="distance-box-top">
-      <strong>${zone.distanceKm} km from 7527 Silver Ave · Est. ${escapeHtml(zone.etaMins)}</strong>
-      <a class="map-verify-link" href="${mapsUrl}" target="_blank" rel="noopener">
-        Verify Pin <i data-lucide="external-link" class="icon"></i>
-      </a>
-    </div>
-    <div class="muted-note">${escapeHtml(zone.label)} · ${feeRuleText}</div>
+    <span>${zone.distanceKm} km · ${escapeHtml(zone.etaMins)} · ${feeText}</span>
+    <a class="map-verify-link" href="${mapsUrl}" target="_blank" rel="noopener">Map</a>
   `;
 }
 
 function renderCheckoutModal() {
-  const { count, subtotal, deliveryFee, outOfRange, zone, total } = getCartTotals();
+  const { count, subtotal, deliveryFee, outOfRange, total } = getCartTotals();
   const listEl = document.getElementById("cartItemsList");
 
   if (count === 0) {
@@ -780,10 +897,10 @@ function renderCheckoutModal() {
       return `
         <div class="cart-row">
           <div class="cart-row-left">
-            <img class="mini-thumb" src="${imgSrc}" alt="${escapeHtml(item.name)}" width="44" height="44" loading="lazy" decoding="async" data-fallback-img="1" />
+            <img class="mini-thumb" src="${imgSrc}" alt="${escapeHtml(item.name)}" width="48" height="48" loading="lazy" decoding="async" data-fallback-img="1" />
             <div>
               <strong>${escapeHtml(item.name)}</strong>
-              <div style="font-size: 0.8rem; color: var(--text-muted);" class="tabular">${formatRand(item.price)} each</div>
+              <div style="font-size: 0.82rem; color: var(--text-secondary);" class="tabular">${formatRand(item.price)}</div>
             </div>
           </div>
           <div class="qty-control">
@@ -798,14 +915,12 @@ function renderCheckoutModal() {
 
   document.getElementById("subtotalText").textContent = formatRand(subtotal);
   document.getElementById("deliveryLabel").textContent =
-    state.fulfillment === "collect"
-      ? "Call & Collect (7527 Silver Ave)"
-      : `Delivery (${zone.distanceKm} km)`;
+    state.fulfillment === "collect" ? "Pickup" : "Delivery";
   document.getElementById("deliveryText").textContent =
     state.fulfillment === "collect"
       ? "Free"
       : outOfRange
-      ? "Collect Only"
+      ? "Pickup only"
       : deliveryFee === 0
       ? "Free"
       : formatRand(deliveryFee);
@@ -822,17 +937,22 @@ function renderCheckoutModal() {
     renderDistanceCalcBox(subtotal);
   }
 
+  const notesInput = document.getElementById("orderNotes");
+  if (state.itemNotes.length > 0 && !notesInput.value.trim()) {
+    notesInput.value = state.itemNotes.join("; ");
+  }
+
   const placeBtn = document.getElementById("placeOrderBtn");
   const storeOpen = isStoreCurrentlyOpen();
   if (!storeOpen) {
     placeBtn.disabled = true;
-    placeBtn.textContent = "Store Currently Closed";
+    placeBtn.textContent = "Currently closed";
   } else if (state.fulfillment === "delivery" && outOfRange) {
     placeBtn.disabled = true;
-    placeBtn.textContent = "Outside Delivery Radius — Choose Collect";
+    placeBtn.textContent = "Switch to pickup to order";
   } else {
     placeBtn.disabled = false;
-    placeBtn.textContent = `Place Order · ${formatRand(total)}`;
+    placeBtn.textContent = `Place order · ${formatRand(total)}`;
   }
 }
 
@@ -844,8 +964,8 @@ function buildWhatsAppUrl(order) {
     `Total: R${order.total} (${order.payment})`,
     `Type: ${
       order.fulfillment === "delivery"
-        ? `Delivery (${order.distanceKm || 0.9} km) to ${order.address}`
-        : "Call & Collect at 7527 Silver Ave"
+        ? `Delivery to ${order.address}`
+        : "Pickup at 7527 Silver Ave"
     }`,
     `Name: ${order.name} (${order.phone})`
   ].filter(Boolean);
@@ -856,16 +976,9 @@ function renderOrderTracker() {
   const order = getActiveOrder();
   if (!order) return;
 
-  const stageLabel = getStageLabel(order, order.stageIndex);
-  const stageDesc = getStageDesc(order, order.stageIndex);
-
   document.getElementById("modalTitle").textContent = `Order #${order.id}`;
-  document.getElementById("trackerHeadline").textContent = order.finalized
-    ? `${stageLabel} · Finalized`
-    : stageLabel;
-  document.getElementById("trackerSubtext").textContent = order.finalized
-    ? "Order complete and finalized. Thank you!"
-    : stageDesc;
+  document.getElementById("trackerHeadline").textContent = getStageHeadline(order, order.stageIndex);
+  document.getElementById("trackerSubtext").textContent = getStageDesc(order, order.stageIndex);
 
   const times = order.stageTimes || [];
   document.getElementById("orderStepper").innerHTML = ORDER_STAGES.map((_, idx) => {
@@ -891,34 +1004,30 @@ function renderOrderTracker() {
     finBox.classList.remove("hidden");
     if (order.issue && !order.issue.resolved) {
       finBox.innerHTML = `
-        <div><strong style="color: var(--status-closed);">Issue Logged (${escapeHtml(order.issue.type)})</strong></div>
-        <div class="muted-note">Reported at ${escapeHtml(order.issue.reportedAt)}: "${escapeHtml(order.issue.detail)}". Auto-finalization paused while the manager assists you.</div>
+        <div><strong style="color: var(--status-closed);">We've received your report</strong></div>
+        <div class="muted-note">"${escapeHtml(order.issue.detail)}" — the store manager is looking into it.</div>
       `;
     } else if (order.finalized) {
       finBox.innerHTML = `
-        <div><strong style="color: var(--status-open);">Order Finalized</strong></div>
-        <div class="muted-note">${order.issue && order.issue.resolved ? "Manager resolved your reported issue and finalized the order." : "Confirmed with no open issues."}</div>
+        <div class="muted-note">Order completed. Thank you for ordering from Mma Mophuting's Kitchen.</div>
       `;
     } else {
-      const minsLeft = getRemainingFinalizeMins(order);
       finBox.innerHTML = `
-        <div><strong>15-Minute Frictionless Confirmation (${minsLeft}m remaining)</strong></div>
-        <div class="muted-note">No PIN needed. If everything is right, your order finalizes automatically in ${minsLeft} min—or tap below.</div>
         <div class="finalization-actions">
-          <button class="btn-primary btn-sm" type="button" data-confirm-ok="${order.id}">Confirm All Good</button>
-          <button class="btn-secondary btn-sm" type="button" data-toggle-issue="1">Report an Issue</button>
+          <button class="btn-secondary btn-sm" type="button" data-confirm-ok="${order.id}">Everything looks good</button>
+          <button class="btn-secondary btn-sm" type="button" data-toggle-issue="1">Need help with this order?</button>
         </div>
         ${
           state.issueFormOpen
             ? `
           <div class="issue-inline-form">
             <select id="issueTypeSelect" aria-label="Issue type">
-              <option value="Missing Item">Missing item in bag</option>
-              <option value="Wrong Item">Wrong item prepared</option>
-              <option value="Not Received">Marked delivered but not received</option>
+              <option value="Missing item">Missing an item</option>
+              <option value="Wrong item">Received wrong item</option>
+              <option value="Not received">Order didn't arrive</option>
             </select>
-            <input id="issueDetailInput" type="text" placeholder="Short note (e.g. Missing 500ml Coke can)" />
-            <button class="btn-primary btn-sm" type="button" data-submit-issue="${order.id}">Send Issue to Manager</button>
+            <input id="issueDetailInput" type="text" placeholder="Tell us what happened" />
+            <button class="btn-primary btn-sm" type="button" data-submit-issue="${order.id}">Send message</button>
           </div>
         `
             : ""
@@ -931,15 +1040,15 @@ function renderOrderTracker() {
   }
 
   document.getElementById("trackerMeta").innerHTML = `
-    <div><strong>Customer:</strong> ${escapeHtml(order.name)} (${escapeHtml(order.phone)})</div>
-    <div><strong>Type:</strong> ${
+    <div><strong>${escapeHtml(order.name)}</strong> · ${escapeHtml(order.phone)}</div>
+    <div>${
       order.fulfillment === "delivery"
-        ? `Delivery (${order.distanceKm || 0.9} km) — ${escapeHtml(order.address)}`
-        : "Call & Collect at 7527 Silver Ave"
+        ? escapeHtml(order.address)
+        : "Pickup · 7527 Silver Avenue"
     }</div>
-    ${order.notes ? `<div><strong>Kitchen Note:</strong> ${escapeHtml(order.notes)}</div>` : ""}
-    <div><strong>Items:</strong> ${order.items.map((i) => `${i.qty}× ${escapeHtml(i.name)}`).join(", ")}</div>
-    <div><strong>Payment:</strong> ${escapeHtml(order.payment)} · <strong class="tabular">${formatRand(order.total)}</strong></div>
+    <div>${order.items.map((i) => `${i.qty}× ${escapeHtml(i.name)}`).join(", ")}</div>
+    ${order.notes ? `<div>Note: ${escapeHtml(order.notes)}</div>` : ""}
+    <div class="tabular"><strong>${formatRand(order.total)}</strong> · ${escapeHtml(order.payment)}</div>
   `;
 
   document.getElementById("whatsappOrderLink").href = buildWhatsAppUrl(order);
@@ -947,32 +1056,29 @@ function renderOrderTracker() {
   const simBtn = document.getElementById("simulateStepBtn");
   if (order.stageIndex < ORDER_STAGES.length - 1) {
     simBtn.style.display = "inline-flex";
-    simBtn.textContent = "Simulate Next Stage";
+    simBtn.textContent = "Advance status";
   } else if (order.stageIndex === 3 && !order.finalized && !(order.issue && !order.issue.resolved)) {
     simBtn.style.display = "inline-flex";
-    simBtn.textContent = "Simulate 15m Auto-Finalize";
+    simBtn.textContent = "Complete order";
   } else {
     simBtn.style.display = "none";
   }
 }
 
-/* ================= OPERATIONS VIEWS ================= */
+/* ================= STAFF & MANAGER VIEWS ================= */
 function renderKitchenQuickStock() {
-  const soldOutItems = Object.values(allItemsMap).filter((i) => i.soldOut);
-  document.getElementById("soldOutCountBadge").textContent = String(soldOutItems.length);
-
-  const quickIds = ["k6", "k8", "k15", "d2", "d5", "h1", "h3", "h7", "h8", "h9", "e5", "e6", "r1", "r3"];
-  const shownIds = new Set([...soldOutItems.map((i) => i.id), ...quickIds]);
-
   const listEl = document.getElementById("kitchenQuickStockList");
-  listEl.innerHTML = [...shownIds]
-    .map((id) => allItemsMap[id])
-    .filter(Boolean)
+  const allItems = [];
+  state.categories.forEach((cat) => {
+    cat.items.forEach((item) => allItems.push({ cat, item }));
+  });
+
+  listEl.innerHTML = allItems
     .map(
-      (item) => `
+      ({ item }) => `
         <button class="quick-stock-chip ${item.soldOut ? "is-out" : ""}" type="button" data-toggle-stock="${item.id}">
           <span>${escapeHtml(item.name)}</span>
-          <strong>${item.soldOut ? "Sold Out" : "In Stock"}</strong>
+          <strong>${item.soldOut ? "Sold out" : "Available"}</strong>
         </button>
       `
     )
@@ -980,65 +1086,73 @@ function renderKitchenQuickStock() {
 }
 
 function renderKitchenView() {
-  renderKitchenQuickStock();
-
-  const board = document.getElementById("kitchenBoard");
   const prepTickets = state.orders.filter((o) => o.stageIndex < 2);
-  const allKitchenActive = state.orders.filter(
-    (o) => o.stageIndex < 2 || (o.fulfillment === "collect" && o.stageIndex === 2)
+  const pickupTickets = state.orders.filter(
+    (o) => o.fulfillment === "collect" && o.stageIndex === 2
   );
-  document.getElementById("kitchenCountBadge").textContent = `${allKitchenActive.length} Active`;
+  const totalOpen = prepTickets.length + pickupTickets.length;
 
-  // Aggregated Grill & Fryer Prep Batch Strip across Received + Preparing tickets
-  const batchStrip = document.getElementById("kitchenBatchStrip");
-  const batchCounts = {};
-  prepTickets.forEach((o) => {
-    o.items.forEach((i) => {
-      batchCounts[i.name] = (batchCounts[i.name] || 0) + i.qty;
-    });
-  });
-  const batchEntries = Object.entries(batchCounts).sort((a, b) => b[1] - a[1]);
-  if (batchEntries.length === 0) {
-    batchStrip.classList.add("hidden");
-    batchStrip.innerHTML = "";
-  } else {
-    batchStrip.classList.remove("hidden");
-    batchStrip.innerHTML =
-      `<span class="batch-strip-label">Active Prep Batch:</span>` +
-      batchEntries
-        .map(
-          ([name, qty]) =>
-            `<span class="batch-chip tabular"><strong>${qty}×</strong> ${escapeHtml(name)}</span>`
-        )
-        .join("");
-  }
+  document.getElementById("kitchenCountBadge").textContent =
+    `${totalOpen} active ${totalOpen === 1 ? "order" : "orders"}`;
 
   document.querySelectorAll("#kitchenFilterBar [data-kfilter]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.kfilter === state.kitchenFilter);
   });
 
-  const filtered = allKitchenActive.filter((o) => {
-    if (state.kitchenFilter === "pending") return o.stageIndex === 0;
-    if (state.kitchenFilter === "preparing") return o.stageIndex === 1;
-    if (state.kitchenFilter === "pickup") return o.fulfillment === "collect" && o.stageIndex === 2;
-    return true;
-  });
+  const isStockTab = state.kitchenFilter === "stock";
+  document.getElementById("kitchenOrdersPane").classList.toggle("hidden", isStockTab);
+  document.getElementById("kitchenStockPane").classList.toggle("hidden", !isStockTab);
 
-  if (filtered.length === 0) {
-    board.innerHTML = `<div class="empty-state">No tickets in this kitchen queue right now. Place an order in Customer view to test.</div>`;
+  if (isStockTab) {
+    renderKitchenQuickStock();
     return;
   }
 
-  board.innerHTML = filtered
+  const batchStrip = document.getElementById("kitchenBatchStrip");
+  if (state.kitchenFilter === "active" && prepTickets.length > 0) {
+    const batchCounts = {};
+    prepTickets.forEach((o) => {
+      o.items.forEach((i) => {
+        batchCounts[i.name] = (batchCounts[i.name] || 0) + i.qty;
+      });
+    });
+    const entries = Object.entries(batchCounts).sort((a, b) => b[1] - a[1]);
+    batchStrip.classList.remove("hidden");
+    batchStrip.innerHTML =
+      `<span class="batch-strip-label">To prepare:</span>` +
+      entries
+        .map(
+          ([name, qty]) =>
+            `<span class="batch-chip tabular"><strong>${qty}×</strong> ${escapeHtml(name)}</span>`
+        )
+        .join("<span class=\"meta-dot\">·</span>");
+  } else {
+    batchStrip.classList.add("hidden");
+    batchStrip.innerHTML = "";
+  }
+
+  const shown = state.kitchenFilter === "pickup" ? pickupTickets : prepTickets;
+  const board = document.getElementById("kitchenBoard");
+
+  if (shown.length === 0) {
+    board.innerHTML = `<div class="empty-state">${
+      state.kitchenFilter === "pickup"
+        ? "No orders waiting for pickup."
+        : "No active kitchen tickets right now."
+    }</div>`;
+    return;
+  }
+
+  board.innerHTML = shown
     .map((order) => {
-      let nextLabel = "Start Preparing";
-      let pillClass = "open";
+      let nextLabel = "Start preparing";
+      let pillClass = "neutral";
       if (order.stageIndex === 1) {
         pillClass = "preparing";
-        nextLabel = order.fulfillment === "delivery" ? "Ready for Driver" : "Ready for Pickup";
-      } else if (order.stageIndex === 2 && order.fulfillment === "collect") {
-        pillClass = "neutral";
-        nextLabel = "Handed to Customer";
+        nextLabel = order.fulfillment === "delivery" ? "Ready for driver" : "Ready for pickup";
+      } else if (order.stageIndex === 2) {
+        pillClass = "open";
+        nextLabel = "Mark picked up";
       }
 
       const cleanPhone = String(order.phone || "").replace(/[^\d+]/g, "");
@@ -1047,11 +1161,9 @@ function renderKitchenView() {
         <article class="ticket-card">
           <div class="ticket-top">
             <div>
-              <div class="ticket-id tabular">Order #${order.id} · ${escapeHtml(order.createdAt)}</div>
-              <div class="ticket-sub">${
-                order.fulfillment === "delivery"
-                  ? `Delivery · ${escapeHtml(order.zoneLabel || "Platinum")}`
-                  : "Call & Collect · Counter Pickup"
+              <div class="ticket-id tabular">#${order.id} · ${escapeHtml(order.name)}</div>
+              <div class="ticket-sub tabular">${escapeHtml(order.createdAt)} · ${
+                order.fulfillment === "delivery" ? "Delivery" : "Pickup"
               }</div>
             </div>
             <span class="status-pill ${pillClass}">
@@ -1063,17 +1175,13 @@ function renderKitchenView() {
           </ul>
           ${
             order.notes
-              ? `<div class="ticket-note"><strong>Kitchen Note:</strong> ${escapeHtml(order.notes)}</div>`
+              ? `<div class="ticket-note">${escapeHtml(order.notes)}</div>`
               : ""
           }
-          <div class="ticket-meta">
-            <span><strong>Customer:</strong> ${escapeHtml(order.name)} (${escapeHtml(order.phone)})</span>
-            <span><strong>Payment:</strong> ${escapeHtml(order.payment)} · <strong class="tabular">${formatRand(order.total)}</strong></span>
-          </div>
           <div class="ticket-actions">
             ${
               order.fulfillment === "collect" && order.stageIndex === 2
-                ? `<a class="btn-secondary" href="tel:${cleanPhone}">Call Customer</a>`
+                ? `<a class="btn-secondary" href="tel:${cleanPhone}">Call</a>`
                 : ""
             }
             <button class="btn-primary full-tap" type="button" data-advance="${order.id}">${nextLabel}</button>
@@ -1091,49 +1199,27 @@ function renderDriverView() {
     .slice()
     .sort((a, b) => (a.distanceKm || 0.9) - (b.distanceKm || 0.9));
 
-  const upcomingInKitchen = state.orders.filter(
-    (o) => o.fulfillment === "delivery" && o.stageIndex < 2
-  ).length;
   const cashToCollect = queue
     .filter((o) => o.payment === "Cash")
     .reduce((sum, o) => sum + o.total, 0);
-  const cardStops = queue.filter((o) => o.payment !== "Cash").length;
+  const needsCard = queue.some((o) => o.payment !== "Cash");
 
-  document.getElementById("driverCountBadge").textContent = `${queue.length} Pending`;
+  const summaryParts = [`${queue.length} ${queue.length === 1 ? "stop" : "stops"} ready`];
+  if (cashToCollect > 0) summaryParts.push(`${formatRand(cashToCollect)} cash`);
+  if (needsCard) summaryParts.push("Bring card machine");
 
-  document.getElementById("driverSummaryStrip").innerHTML = `
-    <div class="kpi-card">
-      <div class="kpi-label">Ready Stops</div>
-      <div class="kpi-value tabular">${queue.length}</div>
-      <div class="kpi-sub">Sorted closest first</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">In Kitchen</div>
-      <div class="kpi-value tabular">${upcomingInKitchen}</div>
-      <div class="kpi-sub">Upcoming deliveries</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Cash to Collect</div>
-      <div class="kpi-value tabular">${formatRand(cashToCollect)}</div>
-      <div class="kpi-sub">Active route float</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Card Machine</div>
-      <div class="kpi-value tabular">${cardStops > 0 ? `${cardStops} Stop${cardStops > 1 ? "s" : ""}` : "None"}</div>
-      <div class="kpi-sub">${cardStops > 0 ? "Bring speedpoint" : "Cash only run"}</div>
-    </div>
-  `;
+  document.getElementById("driverCountBadge").textContent = summaryParts.join(" · ");
 
   if (queue.length === 0) {
-    board.innerHTML = `<div class="empty-state">No orders waiting for delivery right now.</div>`;
+    board.innerHTML = `<div class="empty-state">No deliveries waiting right now.</div>`;
   } else {
     const origin = encodeURIComponent(STORE_CONFIG.address);
     board.innerHTML = queue
-      .map((order, idx) => {
+      .map((order) => {
         const cleanPhone = String(order.phone || "").replace(/[^\d+]/g, "");
         const waPhone = cleanPhone.startsWith("0") ? `27${cleanPhone.slice(1)}` : cleanPhone;
         const waMsg = encodeURIComponent(
-          `Hi ${order.name}, Mma Mophuting's Kitchen driver is on the way with Order #${order.id} (${formatRand(order.total)} - ${order.payment}).`
+          `Hi ${order.name}, your order #${order.id} from Mma Mophuting's Kitchen is arriving shortly.`
         );
         const dest = encodeURIComponent(`${order.address}, Springs, Gauteng`);
         const dirUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}`;
@@ -1143,28 +1229,24 @@ function renderDriverView() {
           <article class="ticket-card">
             <div class="ticket-top">
               <div>
-                <div class="ticket-id tabular">Stop ${idx + 1} · Order #${order.id}</div>
-                <div class="ticket-sub tabular">${order.distanceKm || 0.9} km · ${escapeHtml(order.zoneLabel || "Platinum")}</div>
+                <div class="ticket-id">${escapeHtml(order.name)}</div>
+                <div class="ticket-sub">${escapeHtml(order.address)} · ${order.distanceKm || 0.9} km</div>
               </div>
-              <span class="status-pill preparing">On the Way</span>
+              <span class="ticket-sub tabular">#${order.id}</span>
             </div>
             <div class="ticket-meta">
-              <span><strong>Customer:</strong> ${escapeHtml(order.name)}</span>
-              <span><strong>Address:</strong> ${escapeHtml(order.address)}</span>
-              <span><strong>Bag Check:</strong> ${itemSummary}</span>
-              ${order.notes ? `<span><strong>Note:</strong> ${escapeHtml(order.notes)}</span>` : ""}
+              <span>${itemSummary}</span>
+              ${order.notes ? `<span>Note: ${escapeHtml(order.notes)}</span>` : ""}
             </div>
             <div class="collect-callout tabular">
-              <span>Collect on Arrival</span>
-              <strong>${formatRand(order.total)} · ${order.payment === "Cash" ? "Cash" : "Bring Card Machine"}</strong>
+              <span>${order.payment === "Cash" ? "Collect cash" : "Card machine"}</span>
+              <strong>${formatRand(order.total)}</strong>
             </div>
             <div class="ticket-actions">
-              <a class="btn-secondary btn-sm" href="${dirUrl}" target="_blank" rel="noopener">
-                <i data-lucide="navigation" class="icon"></i> Directions
-              </a>
+              <a class="btn-secondary btn-sm" href="${dirUrl}" target="_blank" rel="noopener">Directions</a>
               <a class="btn-secondary btn-sm" href="tel:${cleanPhone}">Call</a>
               <a class="btn-secondary btn-sm" href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank" rel="noopener">WhatsApp</a>
-              <button class="btn-primary full-tap" type="button" data-advance="${order.id}">Mark Delivered</button>
+              <button class="btn-primary full-tap" type="button" data-advance="${order.id}">Complete delivery</button>
             </div>
           </article>
         `;
@@ -1179,25 +1261,15 @@ function renderDriverView() {
 
   const recentEl = document.getElementById("driverRecentList");
   if (deliveredOrders.length === 0) {
-    recentEl.innerHTML = `<div class="muted-note">No completed deliveries logged yet today.</div>`;
+    recentEl.innerHTML = `<div class="muted-note">No deliveries completed yet today.</div>`;
   } else {
     recentEl.innerHTML = deliveredOrders
       .map((o) => {
-        let pill = `<span class="status-pill open">Finalized</span>`;
-        if (o.issue && !o.issue.resolved) {
-          pill = `<span class="status-pill closed">Issue Reported</span>`;
-        } else if (!o.finalized) {
-          pill = `<span class="status-pill neutral tabular">15m Window (${getRemainingFinalizeMins(o)}m left)</span>`;
-        }
+        const hasIssue = Boolean(o.issue && !o.issue.resolved);
         return `
           <div class="recent-row tabular">
-            <div>
-              <strong>#${o.id}</strong> · ${escapeHtml(o.name)} — ${escapeHtml(o.address)}
-            </div>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <strong>${formatRand(o.total)}</strong>
-              ${pill}
-            </div>
+            <span><strong>#${o.id}</strong> · ${escapeHtml(o.name)} (${escapeHtml(o.address)})</span>
+            <span>${formatRand(o.total)} · ${hasIssue ? "Issue reported" : "Delivered"}</span>
           </div>
         `;
       })
@@ -1229,52 +1301,42 @@ function renderManagerAnalyticsPane() {
   const deliveryCount = state.orders.filter((o) => o.fulfillment === "delivery").length;
   const collectCount = totalOrders - deliveryCount;
   const avgOrder = totalOrders ? Math.round(totalRevenue / totalOrders) : 0;
-  const activeCount = state.orders.filter((o) => o.stageIndex < 3).length;
   const openIssuesCount = state.orders.filter((o) => o.issue && !o.issue.resolved).length;
-  const windowCount = state.orders.filter(
-    (o) => o.stageIndex === 3 && !o.finalized && !(o.issue && !o.issue.resolved)
-  ).length;
-
-  document.getElementById("managerCashupSummary").textContent =
-    `Cash Bag: ${formatRand(cashRevenue)} · Card Machine: ${formatRand(cardRevenue)} · Total: ${formatRand(totalRevenue)} (${totalOrders} orders)`;
 
   const cashupLines = [
-    `*Mma Mophuting's Kitchen — Daily Cash-Up*`,
-    `Total Revenue: ${formatRand(totalRevenue)} (${totalOrders} orders)`,
-    `- Cash Collected: ${formatRand(cashRevenue)}`,
-    `- Card Machine: ${formatRand(cardRevenue)}`,
-    `- Delivery: ${deliveryCount} | Call & Collect: ${collectCount}`,
-    `- Open Issues: ${openIssuesCount}`
+    `Mma Mophuting's Kitchen — Daily Summary`,
+    `Sales: ${formatRand(totalRevenue)} (${totalOrders} orders)`,
+    `Cash: ${formatRand(cashRevenue)} | Card: ${formatRand(cardRevenue)}`,
+    `Delivery: ${deliveryCount} | Pickup: ${collectCount}`
   ];
   document.getElementById("whatsappCashupLink").href =
     `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(cashupLines.join("\n"))}`;
 
   document.getElementById("managerKpis").innerHTML = `
-    <div class="kpi-card">
-      <div class="kpi-label">Today's Revenue</div>
+    <div>
+      <div class="kpi-label">Today's sales</div>
       <div class="kpi-value tabular">${formatRand(totalRevenue)}</div>
-      <div class="kpi-sub tabular">${deliveryCount} Delivery · ${collectCount} Collect</div>
+      <div class="kpi-sub tabular">Avg ${formatRand(avgOrder)} per order</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Total Orders</div>
+    <div>
+      <div class="kpi-label">Orders</div>
       <div class="kpi-value tabular">${totalOrders}</div>
-      <div class="kpi-sub tabular">${windowCount} in 15m auto-finalize window</div>
+      <div class="kpi-sub tabular">${deliveryCount} delivery · ${collectCount} pickup</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Avg Order Value</div>
-      <div class="kpi-value tabular">${formatRand(avgOrder)}</div>
-      <div class="kpi-sub">Free delivery threshold ${formatRand(state.settings.freeDeliveryThreshold)}</div>
+    <div>
+      <div class="kpi-label">Cash</div>
+      <div class="kpi-value tabular">${formatRand(cashRevenue)}</div>
+      <div class="kpi-sub">Cash on delivery &amp; counter</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Active &amp; Alerts</div>
-      <div class="kpi-value tabular">${activeCount}</div>
-      <div class="kpi-sub" style="${openIssuesCount > 0 ? "color: var(--status-closed); font-weight: 700;" : ""}">
-        ${openIssuesCount > 0 ? `${openIssuesCount} customer issue${openIssuesCount > 1 ? "s" : ""} to review` : "0 open customer issues"}
+    <div>
+      <div class="kpi-label">Card machine</div>
+      <div class="kpi-value tabular">${formatRand(cardRevenue)}</div>
+      <div class="kpi-sub" style="${openIssuesCount > 0 ? "color: var(--status-closed); font-weight: 600;" : ""}">
+        ${openIssuesCount > 0 ? `${openIssuesCount} order issue to review` : "Speedpoint payments"}
       </div>
     </div>
   `;
 
-  // Category Sales Mix (Kota vs Dagwood vs Hot Food vs Extras/Drinks)
   const catStats = {};
   state.categories.forEach((cat) => {
     catStats[cat.id] = { label: cat.shortTitle || cat.title, units: 0, revenue: 0 };
@@ -1298,18 +1360,16 @@ function renderManagerAnalyticsPane() {
   });
 
   const catList = Object.values(catStats);
-  const totalItemRev = catList.reduce((s, c) => s + c.revenue, 0) || 1;
   const maxCatRev = Math.max(1, ...catList.map((c) => c.revenue));
 
   document.getElementById("managerCategoryTrends").innerHTML = catList
     .map((c) => {
       const widthPct = Math.round((c.revenue / maxCatRev) * 100);
-      const sharePct = Math.round((c.revenue / totalItemRev) * 100);
       return `
         <div class="bar-row tabular">
           <div class="bar-row-head">
-            <strong>${escapeHtml(c.label)}</strong>
-            <span>${formatRand(c.revenue)} · ${c.units} sold (${sharePct}%)</span>
+            <span>${escapeHtml(c.label)}</span>
+            <strong>${formatRand(c.revenue)}</strong>
           </div>
           <div class="bar-track">
             <div class="bar-fill" style="width: ${widthPct}%;"></div>
@@ -1319,18 +1379,16 @@ function renderManagerAnalyticsPane() {
     })
     .join("");
 
-  // Peak Hours Volume
   const buckets = [
     { label: "Morning (06:00–10:00)", minH: 6, maxH: 10, count: 0, rev: 0 },
-    { label: "Midday Peak (10:00–14:00)", minH: 10, maxH: 14, count: 0, rev: 0 },
+    { label: "Lunch (10:00–14:00)", minH: 10, maxH: 14, count: 0, rev: 0 },
     { label: "Afternoon (14:00–17:00)", minH: 14, maxH: 17, count: 0, rev: 0 },
     { label: "Evening (17:00–22:00)", minH: 17, maxH: 24, count: 0, rev: 0 }
   ];
 
   state.orders.forEach((o) => {
     const hour = Number(String(o.createdAt || "12:00").split(":")[0]);
-    const bucket =
-      buckets.find((b) => hour >= b.minH && hour < b.maxH) || buckets[1];
+    const bucket = buckets.find((b) => hour >= b.minH && hour < b.maxH) || buckets[1];
     bucket.count += 1;
     bucket.rev += o.total;
   });
@@ -1342,8 +1400,8 @@ function renderManagerAnalyticsPane() {
       return `
         <div class="bar-row tabular">
           <div class="bar-row-head">
-            <strong>${escapeHtml(b.label)}</strong>
-            <span>${b.count} order${b.count === 1 ? "" : "s"} · ${formatRand(b.rev)}</span>
+            <span>${escapeHtml(b.label)}</span>
+            <strong>${b.count} ${b.count === 1 ? "order" : "orders"}</strong>
           </div>
           <div class="bar-track">
             <div class="bar-fill secondary" style="width: ${widthPct}%;"></div>
@@ -1353,10 +1411,9 @@ function renderManagerAnalyticsPane() {
     })
     .join("");
 
-  // Top Selling Items
   const sortedItems = Object.entries(itemStats)
     .sort((a, b) => b[1].qty - a[1].qty || b[1].revenue - a[1].revenue)
-    .slice(0, 6);
+    .slice(0, 5);
 
   document.getElementById("managerTopItems").innerHTML = sortedItems.length
     ? sortedItems
@@ -1369,15 +1426,11 @@ function renderManagerAnalyticsPane() {
           `
         )
         .join("")
-    : `<div style="color: var(--text-muted); font-size: 0.9rem;">No sales recorded yet.</div>`;
+    : `<div class="muted-note">No sales yet.</div>`;
 
-  // Orders by Springs Zone Breakdown
   const zoneCounts = {};
   state.orders.forEach((o) => {
-    const zLabel =
-      o.fulfillment === "collect"
-        ? "Call & Collect (7527 Silver Ave)"
-        : o.zoneLabel || "Platinum / Silver Ave (Local)";
+    const zLabel = o.fulfillment === "collect" ? "Pickup" : o.zoneLabel || "Platinum & Silver Ave";
     if (!zoneCounts[zLabel]) zoneCounts[zLabel] = { count: 0, revenue: 0 };
     zoneCounts[zLabel].count += 1;
     zoneCounts[zLabel].revenue += o.total;
@@ -1385,20 +1438,17 @@ function renderManagerAnalyticsPane() {
   const sortedZones = Object.entries(zoneCounts).sort(
     (a, b) => b[1].count - a[1].count || b[1].revenue - a[1].revenue
   );
-  document.getElementById("managerZoneBreakdown").innerHTML = sortedZones.length
-    ? sortedZones
-        .map(
-          ([zName, zInfo]) => `
-            <div class="top-item-row tabular">
-              <span>${escapeHtml(zName)}</span>
-              <strong>${zInfo.count} order${zInfo.count === 1 ? "" : "s"} · ${formatRand(zInfo.revenue)}</strong>
-            </div>
-          `
-        )
-        .join("")
-    : `<div style="color: var(--text-muted); font-size: 0.9rem;">No orders logged yet.</div>`;
+  document.getElementById("managerZoneBreakdown").innerHTML = sortedZones
+    .map(
+      ([zName, zInfo]) => `
+        <div class="top-item-row tabular">
+          <span>${escapeHtml(zName)}</span>
+          <strong>${zInfo.count} · ${formatRand(zInfo.revenue)}</strong>
+        </div>
+      `
+    )
+    .join("");
 
-  // Order Log Filter & Table
   document.querySelectorAll("#managerOrderFilters [data-mfilter]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.mfilter === state.managerOrderFilter);
   });
@@ -1409,15 +1459,14 @@ function renderManagerAnalyticsPane() {
     .filter((o) => {
       const hasIssue = Boolean(o.issue && !o.issue.resolved);
       if (state.managerOrderFilter === "active") return o.stageIndex < 3;
-      if (state.managerOrderFilter === "window") return o.stageIndex === 3 && !o.finalized && !hasIssue;
       if (state.managerOrderFilter === "issues") return hasIssue;
-      if (state.managerOrderFilter === "finalized") return Boolean(o.finalized);
+      if (state.managerOrderFilter === "completed") return o.stageIndex === 3 && !hasIssue;
       return true;
     });
 
   const logBody = document.getElementById("managerOrderLog");
   if (filteredOrders.length === 0) {
-    logBody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 18px;">No orders match this filter.</td></tr>`;
+    logBody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-secondary); padding: 24px;">No matching orders.</td></tr>`;
     return;
   }
 
@@ -1425,25 +1474,20 @@ function renderManagerAnalyticsPane() {
     .map((o) => {
       const hasOpenIssue = Boolean(o.issue && !o.issue.resolved);
       let statusHtml = "";
-      let actionHtml = `<span class="muted-note">—</span>`;
+      let actionHtml = "";
 
       if (hasOpenIssue) {
-        statusHtml = `<span class="status-pill closed">Issue: ${escapeHtml(o.issue.type)}</span>`;
-        actionHtml = `<button class="btn-primary btn-sm" type="button" data-resolve-issue="${o.id}">Resolve &amp; Finalize</button>`;
-      } else if (o.stageIndex === 3 && o.finalized) {
-        statusHtml = `<span class="status-pill open">Finalized</span>`;
-      } else if (o.stageIndex === 3 && !o.finalized) {
-        statusHtml = `<span class="status-pill neutral">15m Window (${getRemainingFinalizeMins(o)}m)</span>`;
-        actionHtml = `<button class="btn-secondary btn-sm" type="button" data-finalize-now="${o.id}">Finalize Now</button>`;
+        statusHtml = `<span class="status-pill closed">${escapeHtml(o.issue.type)}</span>`;
+        actionHtml = `<button class="btn-primary btn-sm" type="button" data-resolve-issue="${o.id}">Resolve</button>`;
+      } else if (o.stageIndex === 3) {
+        statusHtml = `<span class="status-pill open">${escapeHtml(getStageLabel(o, 3))}</span>`;
       } else {
         statusHtml = `<span class="status-pill preparing">${escapeHtml(getStageLabel(o, o.stageIndex))}</span>`;
-        actionHtml = `<button class="btn-secondary btn-sm" type="button" data-advance="${o.id}">Advance</button>`;
+        actionHtml = `<button class="btn-secondary btn-sm" type="button" data-advance="${o.id}">Next step</button>`;
       }
 
       const typeLabel =
-        o.fulfillment === "delivery"
-          ? `Delivery (${o.distanceKm || 0.9} km)`
-          : "Call & Collect";
+        o.fulfillment === "delivery" ? escapeHtml(o.zoneLabel || "Delivery") : "Pickup";
 
       return `
         <tr>
@@ -1452,11 +1496,11 @@ function renderManagerAnalyticsPane() {
             ${escapeHtml(o.name)}
             ${hasOpenIssue ? `<span class="issue-note-cell">"${escapeHtml(o.issue.detail)}"</span>` : ""}
           </td>
-          <td>${escapeHtml(typeLabel)}</td>
+          <td>${typeLabel}</td>
           <td>${escapeHtml(o.payment)}</td>
           <td><strong>${formatRand(o.total)}</strong></td>
           <td>${statusHtml}</td>
-          <td>${actionHtml}</td>
+          <td style="text-align: right;">${actionHtml}</td>
         </tr>
       `;
     })
@@ -1473,7 +1517,7 @@ function renderManagerCmsPane() {
 
   const filterSelect = document.getElementById("cmsCategoryFilter");
   filterSelect.innerHTML = [
-    `<option value="all" ${state.cmsCategory === "all" ? "selected" : ""}>All Categories</option>`,
+    `<option value="all" ${state.cmsCategory === "all" ? "selected" : ""}>All categories</option>`,
     ...state.categories.map(
       (c) =>
         `<option value="${c.id}" ${state.cmsCategory === c.id ? "selected" : ""}>${escapeHtml(c.title)}</option>`
@@ -1498,7 +1542,7 @@ function renderManagerCmsPane() {
 
   const listEl = document.getElementById("cmsItemsList");
   if (rows.length === 0) {
-    listEl.innerHTML = `<div class="muted-note">No menu items match this filter.</div>`;
+    listEl.innerHTML = `<div class="empty-state">No menu items match.</div>`;
     return;
   }
 
@@ -1507,10 +1551,9 @@ function renderManagerCmsPane() {
       ({ cat, item }) => `
         <div class="cms-item-row tabular">
           <div class="cms-item-left">
-            <img class="mini-thumb" src="${escapeHtml(item.img || cat.defaultImg || FALLBACK_IMG_DATA)}" alt="${escapeHtml(item.name)}" width="44" height="44" loading="lazy" decoding="async" data-fallback-img="1" />
-            <div class="cms-item-main">
+            <img class="mini-thumb" src="${escapeHtml(item.img || cat.defaultImg || FALLBACK_IMG_DATA)}" alt="${escapeHtml(item.name)}" width="48" height="48" loading="lazy" decoding="async" data-fallback-img="1" />
+            <div>
               <strong>${escapeHtml(item.name)}</strong>
-              <span class="muted-note"> · ${escapeHtml(cat.shortTitle || cat.title)}</span>
               <div class="muted-note">${escapeHtml(item.desc)}</div>
             </div>
           </div>
@@ -1519,9 +1562,9 @@ function renderManagerCmsPane() {
               <span>R</span>
               <input class="cms-price-input tabular" type="number" min="1" step="1" value="${item.price}" data-price-input="${item.id}" />
             </label>
-            <button class="btn-secondary btn-sm" type="button" data-save-price="${item.id}">Update Price</button>
-            <button class="${item.soldOut ? "btn-primary" : "btn-secondary"} btn-sm" type="button" data-toggle-stock="${item.id}">
-              ${item.soldOut ? "Sold Out (Restore)" : "In Stock"}
+            <button class="btn-secondary btn-sm" type="button" data-save-price="${item.id}">Save</button>
+            <button class="btn-secondary btn-sm" type="button" data-toggle-stock="${item.id}" style="${item.soldOut ? "color: var(--status-closed);" : ""}">
+              ${item.soldOut ? "Sold out" : "Available"}
             </button>
           </div>
         </div>
@@ -1560,9 +1603,9 @@ function renderManagerView() {
 
 function renderAllViews() {
   checkAutoFinalizations();
-  updateNetworkStatusBar();
+  updateOfflineBanner();
   updateStoreStatus();
-  updateRoleBadges();
+  updateRoleAlertDot();
   renderMenu();
   updateCartBar();
   updateActiveOrderBanner();
@@ -1575,7 +1618,7 @@ function renderAllViews() {
       renderOrderTracker();
     } else if (!document.getElementById("lookupView").classList.contains("hidden")) {
       renderLookupModal();
-    } else {
+    } else if (!document.getElementById("checkoutView").classList.contains("hidden")) {
       renderCheckoutModal();
     }
   }
@@ -1615,10 +1658,9 @@ function toggleItemStock(itemId) {
   if (item.soldOut && state.cart[itemId]) {
     delete state.cart[itemId];
   }
-  recordMutation();
   saveMenuCategories();
   renderAllViews();
-  showToast(`${item.name} marked ${item.soldOut ? "Sold Out" : "In Stock"}`);
+  showToast(`${item.name} marked ${item.soldOut ? "sold out" : "available"}`);
 }
 
 function advanceOrderStage(orderId) {
@@ -1635,21 +1677,14 @@ function advanceOrderStage(orderId) {
       order.deliveredAtMs = Date.now();
       order.finalized = false;
     }
-    recordMutation();
     saveOrders();
     renderAllViews();
-    const lbl = getStageLabel(order, order.stageIndex);
-    showToast(
-      order.stageIndex === 3
-        ? `Order #${order.id} ${lbl} · 15m auto-finalization started`
-        : `Order #${order.id} moved to ${lbl}`
-    );
+    showToast(`Order #${order.id} · ${getStageLabel(order, order.stageIndex)}`);
   } else if (order.stageIndex === 3 && !order.finalized) {
     order.finalized = true;
-    recordMutation();
     saveOrders();
     renderAllViews();
-    showToast(`Order #${order.id} finalized`);
+    showToast(`Order #${order.id} completed`);
   }
 }
 
@@ -1662,14 +1697,9 @@ function finalizeOrderNow(orderId) {
   if (order.issue) {
     order.issue.resolved = true;
   }
-  recordMutation();
   saveOrders();
   renderAllViews();
-  showToast(
-    hadIssue
-      ? `Order #${order.id} issue resolved and finalized`
-      : `Order #${order.id} finalized`
-  );
+  showToast(hadIssue ? `Order #${order.id} resolved` : `Order #${order.id} confirmed`);
 }
 
 function renderLookupModal() {
@@ -1678,22 +1708,20 @@ function renderLookupModal() {
   listEl.innerHTML = recent
     .map((o) => {
       let badgeText = getStageLabel(o, o.stageIndex);
-      let badgeCls = "preparing";
+      let badgeCls = "neutral";
       if (o.issue && !o.issue.resolved) {
-        badgeText = "Issue Open";
+        badgeText = "Issue reported";
         badgeCls = "closed";
-      } else if (o.stageIndex === 3 && o.finalized) {
-        badgeText = "Finalized";
+      } else if (o.stageIndex === 3) {
         badgeCls = "open";
-      } else if (o.stageIndex === 3 && !o.finalized) {
-        badgeText = `15m Window (${getRemainingFinalizeMins(o)}m)`;
-        badgeCls = "neutral";
+      } else {
+        badgeCls = "preparing";
       }
       return `
         <button class="lookup-row tabular" type="button" data-select-order="${o.id}">
           <div>
             <strong>Order #${o.id}</strong> · ${escapeHtml(o.name)}
-            <div class="muted-note">${o.fulfillment === "delivery" ? escapeHtml(o.address) : "Call & Collect"} · ${formatRand(o.total)}</div>
+            <div class="muted-note">${o.fulfillment === "delivery" ? escapeHtml(o.address) : "Pickup"} · ${formatRand(o.total)}</div>
           </div>
           <span class="status-pill ${badgeCls}">${escapeHtml(badgeText)}</span>
         </button>
@@ -1703,21 +1731,23 @@ function renderLookupModal() {
 }
 
 function openLookupModal() {
+  document.getElementById("itemDetailView").classList.add("hidden");
   document.getElementById("checkoutView").classList.add("hidden");
   document.getElementById("trackerView").classList.add("hidden");
   document.getElementById("lookupView").classList.remove("hidden");
   document.getElementById("lookupErrorText").classList.add("hidden");
   document.getElementById("lookupQueryInput").value = "";
-  document.getElementById("modalTitle").textContent = "Track Existing Order";
+  document.getElementById("modalTitle").textContent = "Orders";
   renderLookupModal();
   document.getElementById("checkoutModal").classList.remove("hidden");
 }
 
 function openCheckoutModal() {
-  document.getElementById("checkoutView").classList.remove("hidden");
+  document.getElementById("itemDetailView").classList.add("hidden");
   document.getElementById("trackerView").classList.add("hidden");
   document.getElementById("lookupView").classList.add("hidden");
-  document.getElementById("modalTitle").textContent = "Your Order";
+  document.getElementById("checkoutView").classList.remove("hidden");
+  document.getElementById("modalTitle").textContent = "Your order";
   renderCheckoutModal();
   document.getElementById("checkoutModal").classList.remove("hidden");
   if (window.lucide) {
@@ -1728,6 +1758,7 @@ function openCheckoutModal() {
 function openTrackerModal() {
   if (!getActiveOrder()) return;
   state.issueFormOpen = false;
+  document.getElementById("itemDetailView").classList.add("hidden");
   document.getElementById("checkoutView").classList.add("hidden");
   document.getElementById("lookupView").classList.add("hidden");
   document.getElementById("trackerView").classList.remove("hidden");
@@ -1743,6 +1774,17 @@ function closeModal() {
 }
 
 /* ================= EVENT LISTENERS ================= */
+document.addEventListener(
+  "error",
+  (e) => {
+    const t = e.target;
+    if (t && t.tagName === "IMG" && t.dataset && t.dataset.fallbackImg && t.src !== FALLBACK_IMG_DATA) {
+      t.src = FALLBACK_IMG_DATA;
+    }
+  },
+  true
+);
+
 document.addEventListener("click", (e) => {
   const roleBtn = e.target.closest("[data-role]");
   if (roleBtn) {
@@ -1752,7 +1794,28 @@ document.addEventListener("click", (e) => {
 
   const qtyBtn = e.target.closest("[data-action]");
   if (qtyBtn) {
+    e.stopPropagation();
     changeQuantity(qtyBtn.dataset.id, qtyBtn.dataset.action === "inc" ? 1 : -1);
+    return;
+  }
+
+  const cardEl = e.target.closest("[data-open-item]");
+  if (cardEl && !e.target.closest("button")) {
+    openItemDetailModal(cardEl.dataset.openItem);
+    return;
+  }
+
+  const expandBtn = e.target.closest("[data-expand-cat]");
+  if (expandBtn) {
+    state.expandedCategories[expandBtn.dataset.expandCat] = true;
+    renderMenu();
+    return;
+  }
+
+  const collapseBtn = e.target.closest("[data-collapse-cat]");
+  if (collapseBtn) {
+    delete state.expandedCategories[collapseBtn.dataset.collapseCat];
+    renderMenu();
     return;
   }
 
@@ -1776,9 +1839,9 @@ document.addEventListener("click", (e) => {
     const nextPrice = Number(input && input.value);
     if (item && Number.isFinite(nextPrice) && nextPrice >= 1) {
       item.price = Math.round(nextPrice);
-      recordMutation();
       saveMenuCategories();
       renderAllViews();
+      showToast(`Updated ${item.name} to ${formatRand(item.price)}`);
     }
     return;
   }
@@ -1808,7 +1871,6 @@ document.addEventListener("click", (e) => {
   const storeModeBtn = e.target.closest("[data-storemode]");
   if (storeModeBtn) {
     state.settings.storeMode = storeModeBtn.dataset.storemode;
-    recordMutation();
     saveSettings();
     renderAllViews();
     return;
@@ -1843,22 +1905,16 @@ document.addEventListener("click", (e) => {
       const typeEl = document.getElementById("issueTypeSelect");
       const detailEl = document.getElementById("issueDetailInput");
       order.issue = {
-        type: typeEl ? typeEl.value : "Order Issue",
-        detail: (detailEl && detailEl.value.trim()) || "Customer requested assistance",
+        type: typeEl ? typeEl.value : "Order issue",
+        detail: (detailEl && detailEl.value.trim()) || "Customer requested help",
         reportedAt: nowTimeString(),
         resolved: false
       };
       state.issueFormOpen = false;
-      recordMutation();
       saveOrders();
       renderAllViews();
+      showToast("Message sent to store");
     }
-    return;
-  }
-
-  const finalizeBtn = e.target.closest("[data-finalize-now]");
-  if (finalizeBtn) {
-    finalizeOrderNow(finalizeBtn.dataset.finalizeNow);
     return;
   }
 
@@ -1881,7 +1937,160 @@ document.addEventListener("click", (e) => {
   }
 });
 
+document.addEventListener("change", (e) => {
+  const addonCheckbox = e.target.closest("[data-detail-addon]");
+  if (addonCheckbox) {
+    state.detailAddons[addonCheckbox.dataset.detailAddon] = addonCheckbox.checked;
+    updateItemDetailFooter();
+  }
+});
+
+document.getElementById("detailQtyDec").addEventListener("click", () => {
+  if (state.detailQty > 1) {
+    state.detailQty -= 1;
+    updateItemDetailFooter();
+  }
+});
+
+document.getElementById("detailQtyInc").addEventListener("click", () => {
+  state.detailQty += 1;
+  updateItemDetailFooter();
+});
+
+document.getElementById("confirmDetailAddBtn").addEventListener("click", () => {
+  if (!state.detailItem) return;
+  const mainId = state.detailItem.id;
+  state.cart[mainId] = (state.cart[mainId] || 0) + state.detailQty;
+
+  for (const [addonId, checked] of Object.entries(state.detailAddons)) {
+    if (checked && allItemsMap[addonId] && !allItemsMap[addonId].soldOut) {
+      state.cart[addonId] = (state.cart[addonId] || 0) + state.detailQty;
+    }
+  }
+
+  const note = document.getElementById("detailNoteInput").value.trim();
+  if (note) {
+    state.itemNotes.push(`${state.detailItem.name}: ${note}`);
+  }
+
+  closeModal();
+  renderAllViews();
+  showToast(`Added ${state.detailItem.name}`);
+});
+
+document.getElementById("toggleAddItemBtn").addEventListener("click", () => {
+  document.getElementById("cmsAddDrawer").classList.toggle("hidden");
+});
+
+document.getElementById("cancelAddItemBtn").addEventListener("click", () => {
+  document.getElementById("cmsAddDrawer").classList.add("hidden");
+});
+
+window.addEventListener("online", updateOfflineBanner);
+window.addEventListener("offline", updateOfflineBanner);
+
+document.getElementById("menuSearch").addEventListener("input", (e) => {
+  state.searchQuery = e.target.value;
+  renderMenu();
+});
+
+document.getElementById("cmsCategoryFilter").addEventListener("change", (e) => {
+  state.cmsCategory = e.target.value;
+  renderManagerCmsPane();
+});
+
+document.getElementById("cmsSearch").addEventListener("input", (e) => {
+  state.cmsSearch = e.target.value;
+  renderManagerCmsPane();
+});
+
+document.getElementById("addMenuItemForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const catId = document.getElementById("newItemCategory").value;
+  const name = document.getElementById("newItemName").value.trim();
+  const desc = document.getElementById("newItemDesc").value.trim();
+  const customImg = document.getElementById("newItemImg").value.trim();
+  const price = Math.round(Number(document.getElementById("newItemPrice").value));
+
+  const cat = state.categories.find((c) => c.id === catId);
+  if (!cat || !name || !desc || !Number.isFinite(price) || price < 1) return;
+
+  const nextNum = String(cat.items.length + 1).padStart(2, "0");
+  const newId = `${catId.charAt(0)}${Date.now().toString().slice(-5)}`;
+  cat.items.push({
+    id: newId,
+    num: nextNum,
+    name,
+    desc,
+    price,
+    img: customImg || cat.defaultImg || "images/kota-beef.jpg",
+    soldOut: false
+  });
+
+  rebuildItemsMap();
+  saveMenuCategories();
+  document.getElementById("addMenuItemForm").reset();
+  document.getElementById("cmsAddDrawer").classList.add("hidden");
+  renderAllViews();
+  showToast(`Added ${name}`);
+});
+
+document.getElementById("deliveryRulesForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  state.settings.freeDeliveryThreshold = Math.max(0, Math.round(Number(document.getElementById("ruleFreeThreshold").value) || 0));
+  state.settings.deliveryFee = Math.max(0, Math.round(Number(document.getElementById("ruleLocalFee").value) || 0));
+  state.settings.extendedDeliveryFee = Math.max(0, Math.round(Number(document.getElementById("ruleExtendedFee").value) || 0));
+  state.settings.extendedFreeThreshold = Math.max(0, Math.round(Number(document.getElementById("ruleExtendedThreshold").value) || 0));
+
+  saveSettings();
+  renderAllViews();
+
+  const feedback = document.getElementById("rulesSavedFeedback");
+  feedback.classList.remove("hidden");
+  setTimeout(() => {
+    feedback.classList.add("hidden");
+  }, 2200);
+});
+
+document.getElementById("deliveryZoneSelect").addEventListener("change", (e) => {
+  state.selectedZoneId = e.target.value;
+  renderCheckoutModal();
+});
+
+document.getElementById("customerAddress").addEventListener("input", (e) => {
+  const matched = detectZoneFromAddress(e.target.value);
+  if (matched && matched.id !== state.selectedZoneId) {
+    state.selectedZoneId = matched.id;
+  }
+  const { subtotal, deliveryFee, outOfRange, total } = getCartTotals();
+  if (state.fulfillment === "delivery") {
+    document.getElementById("deliveryZoneSelect").value = state.selectedZoneId;
+    renderDistanceCalcBox(subtotal);
+    document.getElementById("deliveryText").textContent = outOfRange
+      ? "Pickup only"
+      : deliveryFee === 0
+      ? "Free"
+      : formatRand(deliveryFee);
+    document.getElementById("grandTotalText").textContent = formatRand(total);
+
+    const placeBtn = document.getElementById("placeOrderBtn");
+    if (!isStoreCurrentlyOpen()) {
+      placeBtn.disabled = true;
+      placeBtn.textContent = "Currently closed";
+    } else if (outOfRange) {
+      placeBtn.disabled = true;
+      placeBtn.textContent = "Switch to pickup to order";
+    } else {
+      placeBtn.disabled = false;
+      placeBtn.textContent = `Place order · ${formatRand(total)}`;
+    }
+  }
+});
+
+document.getElementById("openCheckoutBtn").addEventListener("click", openCheckoutModal);
+document.getElementById("reopenTrackerBtn").addEventListener("click", openTrackerModal);
 document.getElementById("openLookupModalBtn").addEventListener("click", openLookupModal);
+document.getElementById("closeModalBtn").addEventListener("click", closeModal);
 
 document.getElementById("lookupOrderForm").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -1909,20 +2118,18 @@ document.getElementById("lookupOrderForm").addEventListener("submit", (e) => {
 });
 
 document.getElementById("downloadCsvBtn").addEventListener("click", () => {
-  const header = ["OrderID", "Time", "Customer", "Phone", "Fulfillment", "Zone", "Payment", "TotalRand", "Status"];
+  const header = ["Order", "Time", "Customer", "Phone", "Type", "Area", "Payment", "Total", "Status"];
   const rows = state.orders.map((o) => {
     const status =
       o.issue && !o.issue.resolved
-        ? `Issue: ${o.issue.type}`
-        : o.finalized
-        ? "Finalized"
+        ? o.issue.type
         : getStageLabel(o, o.stageIndex);
     return [
       o.id,
       o.createdAt,
       o.name,
       o.phone,
-      o.fulfillment,
+      o.fulfillment === "delivery" ? "Delivery" : "Pickup",
       o.zoneLabel || "",
       o.payment,
       o.total,
@@ -1936,170 +2143,13 @@ document.getElementById("downloadCsvBtn").addEventListener("click", () => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `mma-mophuting-cashup-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `mma-mophuting-orders-${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(link);
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
-  showToast("Daily cash-up CSV exported");
+  showToast("CSV downloaded");
 });
-
-document.getElementById("toggleOfflineBtn").addEventListener("click", () => {
-  const queuedBefore = state.offlineQueuedCount;
-  state.simulatedOffline = !state.simulatedOffline;
-  if (!isOfflineMode()) {
-    state.offlineQueuedCount = 0;
-  }
-  renderAllViews();
-  showToast(
-    isOfflineMode()
-      ? "Offline Mode active — orders & actions queue locally"
-      : queuedBefore > 0
-      ? `Back online — synced ${queuedBefore} queued action${queuedBefore === 1 ? "" : "s"}`
-      : "Back online — Low-Data Sync Ready"
-  );
-});
-
-window.addEventListener("online", () => {
-  if (!state.simulatedOffline) {
-    state.offlineQueuedCount = 0;
-  }
-  renderAllViews();
-});
-
-window.addEventListener("offline", () => {
-  renderAllViews();
-});
-
-document.getElementById("kitchenQuickStockBtn").addEventListener("click", () => {
-  document.getElementById("kitchenStockDrawer").classList.toggle("hidden");
-});
-
-document.getElementById("closeKitchenStockBtn").addEventListener("click", () => {
-  document.getElementById("kitchenStockDrawer").classList.add("hidden");
-});
-
-document.getElementById("menuSearch").addEventListener("input", (e) => {
-  state.searchQuery = e.target.value;
-  renderMenu();
-});
-
-document.getElementById("cmsCategoryFilter").addEventListener("change", (e) => {
-  state.cmsCategory = e.target.value;
-  renderManagerCmsPane();
-});
-
-document.getElementById("cmsSearch").addEventListener("input", (e) => {
-  state.cmsSearch = e.target.value;
-  renderManagerCmsPane();
-});
-
-document.addEventListener(
-  "error",
-  (e) => {
-    const t = e.target;
-    if (t && t.tagName === "IMG" && t.dataset && t.dataset.fallbackImg && t.src !== FALLBACK_IMG_DATA) {
-      t.src = FALLBACK_IMG_DATA;
-    }
-  },
-  true
-);
-
-document.getElementById("addMenuItemForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const catId = document.getElementById("newItemCategory").value;
-  const name = document.getElementById("newItemName").value.trim();
-  const desc = document.getElementById("newItemDesc").value.trim();
-  const customImg = document.getElementById("newItemImg").value.trim();
-  const price = Math.round(Number(document.getElementById("newItemPrice").value));
-
-  const cat = state.categories.find((c) => c.id === catId);
-  if (!cat || !name || !desc || !Number.isFinite(price) || price < 1) return;
-
-  const nextNum = String(cat.items.length + 1).padStart(2, "0");
-  const newId = `${catId.charAt(0)}${Date.now().toString().slice(-5)}`;
-  cat.items.push({
-    id: newId,
-    num: nextNum,
-    name,
-    desc,
-    price,
-    img: customImg || cat.defaultImg || "images/kota-beef.jpg",
-    soldOut: false
-  });
-
-  rebuildItemsMap();
-  recordMutation();
-  saveMenuCategories();
-  document.getElementById("addMenuItemForm").reset();
-  renderAllViews();
-});
-
-document.getElementById("deliveryRulesForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const freeThresh = Math.max(0, Math.round(Number(document.getElementById("ruleFreeThreshold").value) || 0));
-  const localFee = Math.max(0, Math.round(Number(document.getElementById("ruleLocalFee").value) || 0));
-  const extFee = Math.max(0, Math.round(Number(document.getElementById("ruleExtendedFee").value) || 0));
-  const extThresh = Math.max(0, Math.round(Number(document.getElementById("ruleExtendedThreshold").value) || 0));
-
-  state.settings.freeDeliveryThreshold = freeThresh;
-  state.settings.deliveryFee = localFee;
-  state.settings.extendedDeliveryFee = extFee;
-  state.settings.extendedFreeThreshold = extThresh;
-
-  recordMutation();
-  saveSettings();
-  renderAllViews();
-
-  const feedback = document.getElementById("rulesSavedFeedback");
-  feedback.classList.remove("hidden");
-  setTimeout(() => {
-    feedback.classList.add("hidden");
-  }, 2500);
-});
-
-document.getElementById("deliveryZoneSelect").addEventListener("change", (e) => {
-  state.selectedZoneId = e.target.value;
-  renderCheckoutModal();
-  if (window.lucide) window.lucide.createIcons();
-});
-
-document.getElementById("customerAddress").addEventListener("input", (e) => {
-  const matched = detectZoneFromAddress(e.target.value);
-  if (matched && matched.id !== state.selectedZoneId) {
-    state.selectedZoneId = matched.id;
-  }
-  const { subtotal } = getCartTotals();
-  if (state.fulfillment === "delivery") {
-    document.getElementById("deliveryZoneSelect").value = state.selectedZoneId;
-    renderDistanceCalcBox(subtotal);
-    const { deliveryFee, outOfRange, zone, total } = getCartTotals();
-    document.getElementById("deliveryLabel").textContent = `Delivery (${zone.distanceKm} km)`;
-    document.getElementById("deliveryText").textContent = outOfRange
-      ? "Collect Only"
-      : deliveryFee === 0
-      ? "Free"
-      : formatRand(deliveryFee);
-    document.getElementById("grandTotalText").textContent = formatRand(total);
-
-    const placeBtn = document.getElementById("placeOrderBtn");
-    if (!isStoreCurrentlyOpen()) {
-      placeBtn.disabled = true;
-      placeBtn.textContent = "Store Currently Closed";
-    } else if (outOfRange) {
-      placeBtn.disabled = true;
-      placeBtn.textContent = "Outside Delivery Radius — Choose Collect";
-    } else {
-      placeBtn.disabled = false;
-      placeBtn.textContent = `Place Order · ${formatRand(total)}`;
-    }
-    if (window.lucide) window.lucide.createIcons();
-  }
-});
-
-document.getElementById("openCheckoutBtn").addEventListener("click", openCheckoutModal);
-document.getElementById("reopenTrackerBtn").addEventListener("click", openTrackerModal);
-document.getElementById("closeModalBtn").addEventListener("click", closeModal);
 
 document.getElementById("checkoutModal").addEventListener("click", (e) => {
   if (e.target.id === "checkoutModal") closeModal();
@@ -2110,7 +2160,6 @@ document.getElementById("modeDelivery").addEventListener("click", () => {
   document.getElementById("modeDelivery").classList.add("active");
   document.getElementById("modeCollect").classList.remove("active");
   renderCheckoutModal();
-  if (window.lucide) window.lucide.createIcons();
 });
 
 document.getElementById("modeCollect").addEventListener("click", () => {
@@ -2155,7 +2204,7 @@ document.getElementById("orderForm").addEventListener("submit", (e) => {
         ? document.getElementById("customerAddress").value.trim()
         : "",
     zoneId: zone.id,
-    zoneLabel: state.fulfillment === "delivery" ? zone.label : "Call & Collect",
+    zoneLabel: state.fulfillment === "delivery" ? zone.label : "Pickup",
     distanceKm: state.fulfillment === "delivery" ? zone.distanceKm : 0,
     notes: document.getElementById("orderNotes").value.trim(),
     payment: document.getElementById("paymentMethod").value,
@@ -2174,14 +2223,14 @@ document.getElementById("orderForm").addEventListener("submit", (e) => {
   state.orders.push(newOrder);
   state.activeOrderId = newOrder.id;
   state.cart = {};
-  recordMutation();
+  state.itemNotes = [];
   saveOrders();
   saveActiveOrderId();
   document.getElementById("orderForm").reset();
 
   openTrackerModal();
   renderAllViews();
-  showToast(`Order #${newOrder.id} sent to Kitchen`);
+  showToast(`Order #${newOrder.id} placed`);
 });
 
 document.getElementById("simulateStepBtn").addEventListener("click", () => {
@@ -2191,9 +2240,6 @@ document.getElementById("simulateStepBtn").addEventListener("click", () => {
 });
 
 document.getElementById("newOrderBtn").addEventListener("click", () => {
-  state.activeOrderId = null;
-  saveActiveOrderId();
-  updateActiveOrderBanner();
   closeModal();
 });
 
@@ -2203,8 +2249,8 @@ document.getElementById("resetDemoBtn").addEventListener("click", () => {
   state.settings = getDefaultSettings();
   state.activeOrderId = null;
   state.cart = {};
-  state.offlineQueuedCount = 0;
-  state.simulatedOffline = false;
+  state.itemNotes = [];
+  state.expandedCategories = {};
   rebuildItemsMap();
   saveOrders();
   saveActiveOrderId();
@@ -2212,10 +2258,9 @@ document.getElementById("resetDemoBtn").addEventListener("click", () => {
   saveSettings();
   renderCategories();
   renderAllViews();
-  showToast("Demo data restored to default Springs seed");
+  showToast("Demo reset");
 });
 
-// Background 15-minute natural auto-finalization check
 setInterval(() => {
   if (checkAutoFinalizations()) {
     renderAllViews();

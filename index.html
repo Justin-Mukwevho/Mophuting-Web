@@ -3,35 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mma Mophuting's Kitchen — Order &amp; Operations Platform</title>
+  <title>Mma Mophuting's Kitchen — Order Online</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Multi-Role Demo & Low-Data Architecture Bar -->
+  <!-- Shown only if device actually loses internet connection -->
+  <div id="offlineBanner" class="offline-banner hidden" role="status">
+    You're offline — changes save on this device and send once reconnected.
+  </div>
+
+  <!-- Quiet Demo View Switcher -->
   <div class="role-bar">
     <div class="role-bar-inner">
-      <div class="role-bar-meta">
-        <span class="role-bar-label">Platform View:</span>
-        <button id="toggleOfflineBtn" class="net-pill online" type="button" title="Toggle simulated township offline mode">
-          <span id="networkIconWrap" style="display: inline-flex;"><i data-lucide="wifi" class="icon"></i></span>
-          <span id="networkStatusText">Low-Data Sync Ready</span>
-        </button>
-      </div>
+      <span class="role-bar-brand">Demo view</span>
       <div class="role-tabs">
-        <button class="role-btn active" data-role="customer" type="button">
-          Customer
-        </button>
-        <button class="role-btn" data-role="kitchen" type="button">
-          Kitchen <span id="roleKitchenCount" class="role-badge tabular">0</span>
-        </button>
-        <button class="role-btn" data-role="driver" type="button">
-          Driver <span id="roleDriverCount" class="role-badge tabular">0</span>
-        </button>
+        <button class="role-btn active" data-role="customer" type="button">Customer</button>
+        <button class="role-btn" data-role="kitchen" type="button">Kitchen</button>
+        <button class="role-btn" data-role="driver" type="button">Driver</button>
         <button class="role-btn" data-role="manager" type="button">
-          Manager <span id="roleManagerBadge" class="role-badge alert hidden tabular">!</span>
+          Manager <span id="roleManagerBadge" class="alert-dot hidden" aria-label="Needs attention"></span>
         </button>
       </div>
     </div>
@@ -40,62 +33,64 @@
   <!-- ================= CUSTOMER VIEW ================= -->
   <div id="view-customer" class="role-view">
     <header class="site-header">
-      <div class="utility-bar">
-        <div class="utility-left">
-          <span id="storeStatus" class="status-pill open">Open Now</span>
-          <span id="deliveryRuleBanner" class="delivery-rule">
-            Free delivery on <strong>R75+</strong> · R12 under R75 around Platinum
-          </span>
-        </div>
-        <button id="openLookupModalBtn" class="utility-track-btn" type="button">
-          <i data-lucide="package" class="icon"></i> Track Existing Order
-        </button>
-      </div>
-
       <div class="hero-inner">
-        <h1 class="brand-title">Mma Mophuting's Kitchen</h1>
-        <p class="brand-tagline">Good Food • Great Flavour • Always Fresh</p>
-        <div class="hero-meta">
-          <span><i data-lucide="map-pin" class="icon"></i> 7527 Silver Avenue, Gaufi le African Shop, Springs</span>
-          <a href="tel:0621229048"><i data-lucide="phone" class="icon"></i> 062 122 9048</a>
-          <span id="todayHours"><i data-lucide="clock" class="icon"></i> Mon–Thu: 06:00 – 20:00</span>
+        <div class="hero-top-row">
+          <div>
+            <h1 class="brand-title">Mma Mophuting's Kitchen</h1>
+            <div class="store-meta-line tabular">
+              <span id="storeStatus" class="store-status-text">Open</span>
+              <span class="meta-dot">·</span>
+              <span id="todayHours">Closes 20:00</span>
+              <span class="meta-dot">·</span>
+              <span id="deliveryRuleBanner">R12 delivery · Free over R75</span>
+            </div>
+            <div class="store-sub-line">
+              <span><i data-lucide="map-pin" class="icon"></i> 7527 Silver Avenue, Gaufi le African Shop, Springs</span>
+              <a href="tel:0621229048"><i data-lucide="phone" class="icon"></i> 062 122 9048</a>
+            </div>
+          </div>
+          <button id="openLookupModalBtn" class="btn-secondary" type="button">
+            Orders
+          </button>
         </div>
       </div>
       <div class="geometric-trim" aria-hidden="true"></div>
     </header>
 
-    <!-- Active Order Re-open Banner -->
+    <!-- Active Order Strip -->
     <div id="activeOrderBanner" class="active-order-banner hidden">
       <div class="active-order-inner">
         <div class="active-order-copy">
-          <span id="activeOrderText">Order #0000 · Received</span>
-          <span id="activeOrderSub" class="active-order-sub">Tap to view live order progress</span>
+          <span id="activeOrderText" class="active-order-title">Order #0000 · Preparing</span>
+          <span id="activeOrderSub" class="active-order-sub">Estimated arrival in 15–25 min</span>
         </div>
-        <button id="reopenTrackerBtn" class="btn-secondary btn-sm" type="button">Track Order</button>
+        <button id="reopenTrackerBtn" class="btn-secondary btn-sm" type="button">View status</button>
       </div>
     </div>
 
+    <!-- Sticky Category Tabs + Search -->
     <nav class="category-nav" aria-label="Menu categories">
-      <div id="categoryTabs" class="category-nav-inner"></div>
+      <div class="category-bar-wrap">
+        <div id="categoryTabs" class="category-nav-inner"></div>
+        <div class="search-wrap">
+          <i data-lucide="search" class="icon search-icon"></i>
+          <input id="menuSearch" type="search" aria-label="Search menu" placeholder="Search menu" />
+        </div>
+      </div>
     </nav>
 
     <main class="container">
-      <div class="search-wrap">
-        <i data-lucide="search" class="icon search-icon"></i>
-        <input id="menuSearch" type="search" aria-label="Search menu" placeholder="Search kotas, dagwoods, russian, pap, drinks..." />
-      </div>
       <div id="menuContainer"></div>
     </main>
 
     <footer class="site-footer">
       <div>
-        <strong>Mma Mophuting's Kitchen</strong>
-        <p style="margin-top: 6px;">7527 Silver Avenue, Gaufi le African Shop, Springs, Gauteng</p>
-        <p>Call or WhatsApp: <a href="tel:0621229048" style="color: inherit; font-weight: 600;">062 122 9048</a></p>
-        <p class="footer-credit">Low-data multi-role system · Version Engineering Evolution Digital</p>
+        <strong style="color: var(--text-primary);">Mma Mophuting's Kitchen</strong>
+        <p style="margin-top: 6px;">7527 Silver Avenue, Gaufi le African Shop, Springs</p>
+        <p style="margin-top: 4px;"><a href="tel:0621229048" style="color: inherit; text-decoration: none;">062 122 9048</a></p>
       </div>
       <div>
-        <strong>Trading Hours</strong>
+        <strong style="color: var(--text-primary);">Hours</strong>
         <ul class="hours-list tabular">
           <li><span>Mon – Thu</span><span>06:00 – 20:00</span></li>
           <li><span>Friday</span><span>06:00 – 22:00</span></li>
@@ -105,169 +100,131 @@
       </div>
     </footer>
 
-    <!-- Sticky Cart Bar -->
+    <!-- Floating Bottom Cart Pill -->
     <div id="cartBar" class="cart-bar hidden">
       <div class="cart-bar-info">
         <span id="cartBarSummary" class="cart-bar-summary tabular">0 items · R0</span>
         <span id="cartBarHint" class="cart-bar-hint">Add R75 more for free delivery</span>
       </div>
       <button id="openCheckoutBtn" class="btn-primary" type="button">
-        View Order <i data-lucide="arrow-right" class="icon"></i>
+        View order
       </button>
     </div>
   </div>
 
-  <!-- ================= KITCHEN TABLET VIEW ================= -->
+  <!-- ================= KITCHEN VIEW ================= -->
   <div id="view-kitchen" class="role-view hidden">
-    <div class="ops-header ops-dark">
-      <div class="ops-header-inner">
-        <div>
-          <h2 class="ops-title">Kitchen Tablet Display</h2>
-          <p class="ops-subtitle">Active prep tickets ordered oldest first · Low-data queue</p>
-        </div>
-        <div class="ops-header-actions">
-          <button id="kitchenQuickStockBtn" class="btn-outline-light btn-sm" type="button">
-            <i data-lucide="package" class="icon"></i> Quick Stock (<span id="soldOutCountBadge" class="tabular">0</span> Sold Out)
-          </button>
-          <span id="kitchenCountBadge" class="status-pill open tabular">0 Active</span>
-        </div>
-      </div>
-    </div>
-
-    <main class="container">
-      <!-- Collapsible Kitchen Quick-86 Stock Drawer -->
-      <div id="kitchenStockDrawer" class="panel-card hidden">
-        <div class="panel-header-row">
-          <div>
-            <h3 class="panel-title" style="margin-bottom: 2px;">Quick Stock Toggle (86 Item)</h3>
-            <p class="muted-note">Tap an item to mark Sold Out or Back in Stock on the Customer menu immediately.</p>
-          </div>
-          <button id="closeKitchenStockBtn" class="btn-secondary btn-sm" type="button">Done</button>
-        </div>
-        <div id="kitchenQuickStockList" class="quick-stock-grid"></div>
-      </div>
-
-      <div id="kitchenFilterBar" class="filter-bar">
-        <button class="filter-pill active" data-kfilter="all" type="button">All Active</button>
-        <button class="filter-pill" data-kfilter="pending" type="button">Pending</button>
-        <button class="filter-pill" data-kfilter="preparing" type="button">In Prep</button>
-        <button class="filter-pill" data-kfilter="pickup" type="button">Ready for Collection</button>
-      </div>
-
-      <!-- Aggregated Grill & Fryer Prep Batch Summary -->
-      <div id="kitchenBatchStrip" class="batch-strip hidden"></div>
-
-      <div id="kitchenBoard" class="ops-grid"></div>
-    </main>
-  </div>
-
-  <!-- ================= DRIVER MOBILE ROUTE VIEW ================= -->
-  <div id="view-driver" class="role-view hidden">
     <div class="ops-header">
       <div class="ops-header-inner">
         <div>
-          <h2 class="ops-title">Driver Mobile Route</h2>
-          <p class="ops-subtitle">Springs &amp; Platinum drop-offs · 1-tap frictionless confirmation</p>
+          <h2 class="ops-title">Kitchen</h2>
+          <p id="kitchenCountBadge" class="ops-subtitle tabular">0 active orders</p>
         </div>
-        <span id="driverCountBadge" class="status-pill open tabular">0 Pending</span>
+      </div>
+      <div id="kitchenFilterBar" class="subnav-bar">
+        <button class="subnav-tab active" data-kfilter="active" type="button">Active orders</button>
+        <button class="subnav-tab" data-kfilter="pickup" type="button">Ready for pickup</button>
+        <button class="subnav-tab" data-kfilter="stock" type="button">Menu availability</button>
       </div>
     </div>
-    <main class="container">
-      <div id="driverSummaryStrip" class="kpi-grid"></div>
-      <div id="driverBoard" class="ops-grid"></div>
 
-      <section class="panel-card" style="margin-top: 20px;">
-        <div class="panel-header-row">
-          <div>
-            <h3 class="panel-title" style="margin-bottom: 2px;">Recent Drop-Offs &amp; 15m Auto-Finalization</h3>
-            <p class="muted-note">Orders auto-finalize 15 minutes after delivery unless the customer reports an issue.</p>
-          </div>
+    <main class="container">
+      <div id="kitchenOrdersPane">
+        <div id="kitchenBatchStrip" class="batch-strip hidden"></div>
+        <div id="kitchenBoard" class="ops-grid"></div>
+      </div>
+
+      <div id="kitchenStockPane" class="hidden">
+        <p class="muted-note" style="margin-bottom: 16px;">Tap an item to mark it sold out or available on the customer menu.</p>
+        <div id="kitchenQuickStockList" class="quick-stock-grid"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= DRIVER VIEW ================= -->
+  <div id="view-driver" class="role-view hidden">
+    <div class="ops-header">
+      <div class="ops-header-inner" style="max-width: 680px;">
+        <div>
+          <h2 class="ops-title">Deliveries</h2>
+          <p id="driverCountBadge" class="ops-subtitle tabular">0 stops ready</p>
         </div>
+      </div>
+    </div>
+    <main class="container-narrow">
+      <div id="driverBoard" class="ops-stack"></div>
+
+      <section class="recent-section">
+        <h3 class="panel-title">Completed today</h3>
         <div id="driverRecentList" class="recent-deliveries-list"></div>
       </section>
     </main>
   </div>
 
-  <!-- ================= MANAGER ANALYTICS & CMS VIEW ================= -->
+  <!-- ================= MANAGER VIEW ================= -->
   <div id="view-manager" class="role-view hidden">
     <div class="ops-header">
       <div class="ops-header-inner">
         <div>
-          <h2 class="ops-title">Manager Control &amp; Analytics</h2>
-          <p class="ops-subtitle">Revenue trends, peak hours, menu &amp; stock CMS, and smart delivery rules</p>
+          <h2 class="ops-title">Manager</h2>
+          <p class="ops-subtitle">Today's sales, menu, and delivery settings</p>
         </div>
         <button id="resetDemoBtn" class="btn-secondary btn-sm" type="button">
-          <i data-lucide="rotate-ccw" class="icon"></i> Reset Demo Data
+          Reset demo
         </button>
       </div>
       <div class="subnav-bar">
-        <div class="subnav-inner">
-          <button class="subnav-tab active" data-mtab="analytics" type="button">
-            <i data-lucide="bar-chart-3" class="icon"></i> Analytics &amp; Orders
-          </button>
-          <button class="subnav-tab" data-mtab="cms" type="button">
-            <i data-lucide="utensils" class="icon"></i> Menu &amp; Stock CMS
-          </button>
-          <button class="subnav-tab" data-mtab="settings" type="button">
-            <i data-lucide="sliders-horizontal" class="icon"></i> Store &amp; Delivery Rules
-          </button>
-        </div>
+        <button class="subnav-tab active" data-mtab="analytics" type="button">Overview</button>
+        <button class="subnav-tab" data-mtab="cms" type="button">Menu</button>
+        <button class="subnav-tab" data-mtab="settings" type="button">Settings</button>
       </div>
     </div>
 
     <main class="container">
-      <!-- Manager Sub-View 1: Analytics & Live Order Log -->
+      <!-- Sub-View 1: Overview -->
       <div id="managerPane-analytics" class="manager-pane">
-        <div class="cashup-bar panel-card">
-          <div>
-            <strong>End-of-Day Cash-Up &amp; Reconciliation</strong>
-            <p id="managerCashupSummary" class="muted-note tabular">Cash: R0 · Card Machine: R0</p>
-          </div>
-          <div class="cashup-actions">
-            <a id="whatsappCashupLink" href="#" target="_blank" rel="noopener" class="btn-secondary btn-sm">
-              <i data-lucide="message-circle" class="icon"></i> WhatsApp Cash-Up
-            </a>
-            <button id="downloadCsvBtn" class="btn-secondary btn-sm" type="button">
-              <i data-lucide="download" class="icon"></i> Export CSV
-            </button>
-          </div>
-        </div>
-
-        <div id="managerKpis" class="kpi-grid"></div>
+        <div id="managerKpis" class="kpi-strip"></div>
 
         <div class="analytics-two-col">
-          <section class="panel-card">
-            <h3 class="panel-title">Category Sales Mix (Kotas vs. Dagwoods vs. Plates)</h3>
+          <section>
+            <h3 class="panel-title">Sales by category</h3>
             <div id="managerCategoryTrends" class="bars-list"></div>
           </section>
 
-          <section class="panel-card">
-            <h3 class="panel-title">Peak Hours Order Volume</h3>
-            <div id="managerPeakHours" class="bars-list"></div>
+          <section>
+            <h3 class="panel-title">Most ordered</h3>
+            <div id="managerTopItems" class="top-items-list"></div>
           </section>
         </div>
 
         <div class="analytics-two-col">
-          <section class="panel-card">
-            <h3 class="panel-title">Top Selling Items</h3>
-            <div id="managerTopItems" class="top-items-list"></div>
+          <section>
+            <h3 class="panel-title">Orders by time of day</h3>
+            <div id="managerPeakHours" class="bars-list"></div>
           </section>
 
-          <section class="panel-card">
-            <h3 class="panel-title">Orders by Springs Zone</h3>
+          <section>
+            <h3 class="panel-title">Delivery areas</h3>
             <div id="managerZoneBreakdown" class="top-items-list"></div>
           </section>
         </div>
 
-        <section class="panel-card">
-          <div class="panel-header-row" style="margin-bottom: 12px;">
-            <h3 class="panel-title" style="margin-bottom: 0;">All Orders &amp; Confirmations</h3>
-            <div id="managerOrderFilters" class="filter-bar compact">
-              <button class="filter-pill active" data-mfilter="all" type="button">All</button>
-              <button class="filter-pill" data-mfilter="active" type="button">In Progress</button>
-              <button class="filter-pill" data-mfilter="window" type="button">15m Window</button>
-              <button class="filter-pill" data-mfilter="issues" type="button">Issues</button>
-              <button class="filter-pill" data-mfilter="finalized" type="button">Finalized</button>
+        <section class="panel-section">
+          <div class="panel-header-row">
+            <h3 class="panel-title">Orders</h3>
+            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <div id="managerOrderFilters" class="filter-bar compact">
+                <button class="filter-pill active" data-mfilter="all" type="button">All</button>
+                <button class="filter-pill" data-mfilter="active" type="button">Active</button>
+                <button class="filter-pill" data-mfilter="issues" type="button">Issues</button>
+                <button class="filter-pill" data-mfilter="completed" type="button">Completed</button>
+              </div>
+              <a id="whatsappCashupLink" href="#" target="_blank" rel="noopener" class="btn-secondary btn-sm">
+                Share summary
+              </a>
+              <button id="downloadCsvBtn" class="btn-secondary btn-sm" type="button">
+                Export CSV
+              </button>
             </div>
           </div>
           <div class="table-wrap">
@@ -276,11 +233,11 @@
                 <tr>
                   <th>Order</th>
                   <th>Customer</th>
-                  <th>Type / Zone</th>
+                  <th>Fulfillment</th>
                   <th>Payment</th>
                   <th>Total</th>
                   <th>Status</th>
-                  <th>Action</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody id="managerOrderLog"></tbody>
@@ -289,86 +246,84 @@
         </section>
       </div>
 
-      <!-- Manager Sub-View 2: Menu & Stock CMS -->
+      <!-- Sub-View 2: Menu CMS -->
       <div id="managerPane-cms" class="manager-pane hidden">
-        <section class="panel-card">
-          <h3 class="panel-title">Add Menu Item or Daily Special</h3>
+        <div class="panel-header-row">
+          <div class="cms-toolbar">
+            <select id="cmsCategoryFilter" aria-label="Filter by category"></select>
+            <input id="cmsSearch" type="search" placeholder="Search items" aria-label="Search menu items" />
+          </div>
+          <button id="toggleAddItemBtn" class="btn-primary btn-sm" type="button">
+            <i data-lucide="plus" class="icon"></i> Add item
+          </button>
+        </div>
+
+        <div id="cmsAddDrawer" class="cms-drawer hidden">
+          <h3 class="panel-title">New menu item</h3>
           <form id="addMenuItemForm" class="cms-add-form">
             <div class="form-field">
               <label for="newItemCategory">Category</label>
               <select id="newItemCategory"></select>
             </div>
             <div class="form-field">
-              <label for="newItemName">Item Name</label>
-              <input id="newItemName" type="text" required placeholder="e.g. Kota Special 16" />
+              <label for="newItemName">Name</label>
+              <input id="newItemName" type="text" required placeholder="e.g. Kota Special" />
             </div>
             <div class="form-field">
               <label for="newItemPrice">Price (R)</label>
-              <input id="newItemPrice" type="number" min="1" step="1" required placeholder="e.g. 55" />
+              <input id="newItemPrice" type="number" min="1" step="1" required placeholder="55" />
             </div>
             <div class="form-field cms-desc-field">
-              <label for="newItemDesc">Ingredients / Description</label>
-              <input id="newItemDesc" type="text" required placeholder="e.g. Bread, Atchar, Double Cheese, Russian, Egg, Chips" />
+              <label for="newItemDesc">Ingredients</label>
+              <input id="newItemDesc" type="text" required placeholder="Bread, atchar, cheese, russian, egg, chips" />
             </div>
             <div class="form-field cms-desc-field">
-              <label for="newItemImg">Photo Path or URL (Optional — uses category photo if blank)</label>
-              <input id="newItemImg" type="text" placeholder="e.g. images/kota-beef.jpg" />
+              <label for="newItemImg">Photo path or URL (optional)</label>
+              <input id="newItemImg" type="text" placeholder="images/kota-beef.jpg" />
             </div>
-            <div class="cms-add-submit">
-              <button class="btn-primary" type="submit">
-                <i data-lucide="plus" class="icon"></i> Add to Live Menu
-              </button>
+            <div class="cms-add-submit" style="display: flex; gap: 8px;">
+              <button class="btn-primary btn-sm" type="submit">Save item</button>
+              <button id="cancelAddItemBtn" class="btn-secondary btn-sm" type="button">Cancel</button>
             </div>
           </form>
-        </section>
+        </div>
 
-        <section class="panel-card">
-          <div class="panel-header-row" style="margin-bottom: 12px;">
-            <h3 class="panel-title" style="margin-bottom: 0;">Inventory &amp; Price Configuration</h3>
-            <div class="cms-toolbar">
-              <select id="cmsCategoryFilter" aria-label="Filter CMS by category"></select>
-              <input id="cmsSearch" type="search" placeholder="Filter items..." aria-label="Filter CMS items" />
-            </div>
-          </div>
-          <div id="cmsItemsList" class="cms-items-list"></div>
-        </section>
+        <div id="cmsItemsList" class="cms-items-list"></div>
       </div>
 
-      <!-- Manager Sub-View 3: Store & Smart Delivery Rules -->
+      <!-- Sub-View 3: Settings -->
       <div id="managerPane-settings" class="manager-pane hidden">
-        <section class="panel-card">
-          <h3 class="panel-title">Store Availability Override</h3>
-          <p class="muted-note" style="margin-bottom: 12px;">Control whether customers see the store as Open according to trading hours, forced Open, or Paused during rush/load-shedding.</p>
+        <section class="panel-section">
+          <h3 class="panel-title">Store status</h3>
           <div id="storeOverrideGroup" class="filter-bar">
-            <button class="filter-pill active" data-storemode="auto" type="button">Auto (Trading Hours)</button>
-            <button class="filter-pill" data-storemode="open" type="button">Force Open</button>
-            <button class="filter-pill" data-storemode="closed" type="button">Pause Orders (Closed)</button>
+            <button class="filter-pill active" data-storemode="auto" type="button">Follow trading hours</button>
+            <button class="filter-pill" data-storemode="open" type="button">Always open</button>
+            <button class="filter-pill" data-storemode="closed" type="button">Pause orders</button>
           </div>
         </section>
 
-        <section class="panel-card">
-          <h3 class="panel-title">Smart Delivery Fee &amp; Confirmation Rules</h3>
-          <p class="muted-note" style="margin-bottom: 14px;">Distances calculate from 7527 Silver Avenue, Springs. Changes apply immediately to customer checkout.</p>
+        <section class="panel-section">
+          <h3 class="panel-title">Delivery fees</h3>
           <form id="deliveryRulesForm" class="rules-grid tabular">
             <div class="form-field">
-              <label for="ruleFreeThreshold">Local Free Delivery Threshold (R)</label>
+              <label for="ruleFreeThreshold">Free delivery minimum (R)</label>
               <input id="ruleFreeThreshold" type="number" min="0" step="1" required />
             </div>
             <div class="form-field">
-              <label for="ruleLocalFee">Local Platinum Fee (&le; 2.5 km) (R)</label>
+              <label for="ruleLocalFee">Local delivery fee (R)</label>
               <input id="ruleLocalFee" type="number" min="0" step="1" required />
             </div>
             <div class="form-field">
-              <label for="ruleExtendedFee">Extended Springs Fee (2.6–5 km) (R)</label>
+              <label for="ruleExtendedFee">Extended Springs fee (R)</label>
               <input id="ruleExtendedFee" type="number" min="0" step="1" required />
             </div>
             <div class="form-field">
-              <label for="ruleExtendedThreshold">Extended Free Threshold (R)</label>
+              <label for="ruleExtendedThreshold">Extended free minimum (R)</label>
               <input id="ruleExtendedThreshold" type="number" min="0" step="1" required />
             </div>
             <div class="rules-submit-row">
-              <button class="btn-primary" type="submit">Save Delivery Rules</button>
-              <span id="rulesSavedFeedback" class="saved-feedback hidden">Saved and live on checkout</span>
+              <button class="btn-primary btn-sm" type="submit">Save changes</button>
+              <span id="rulesSavedFeedback" class="saved-feedback hidden">Saved</span>
             </div>
           </form>
         </section>
@@ -376,57 +331,82 @@
     </main>
   </div>
 
-  <!-- ================= CHECKOUT & TRACKER MODAL ================= -->
+  <!-- ================= MODAL / BOTTOM SHEET ================= -->
   <div id="checkoutModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h2 id="modalTitle" class="modal-title">Your Order</h2>
+        <h2 id="modalTitle" class="modal-title">Your order</h2>
         <button id="closeModalBtn" class="icon-btn" type="button" aria-label="Close">
           <i data-lucide="x" class="icon"></i>
         </button>
       </div>
 
-      <!-- Checkout Form -->
-      <div id="checkoutView">
+      <!-- 1. Progressive Disclosure: Item Detail & Add-Ons Sheet -->
+      <div id="itemDetailView" class="hidden">
+        <img id="detailImg" class="detail-hero-img" src="" alt="" />
+        <p id="detailDesc" class="detail-desc"></p>
+
+        <div id="detailAddonsSection" class="detail-addons hidden">
+          <div class="detail-addons-title">Add extras</div>
+          <div id="detailAddonsList"></div>
+        </div>
+
+        <div class="form-field">
+          <label for="detailNoteInput">Special instructions (optional)</label>
+          <input id="detailNoteInput" type="text" placeholder="e.g. No atchar, extra spice" />
+        </div>
+
+        <div class="detail-footer tabular">
+          <div class="qty-control">
+            <button id="detailQtyDec" class="qty-btn" type="button" aria-label="Decrease quantity">−</button>
+            <span id="detailQtyText" class="qty-count">1</span>
+            <button id="detailQtyInc" class="qty-btn" type="button" aria-label="Increase quantity">+</button>
+          </div>
+          <button id="confirmDetailAddBtn" class="btn-primary" type="button">Add to order</button>
+        </div>
+      </div>
+
+      <!-- 2. Checkout View -->
+      <div id="checkoutView" class="hidden">
         <div class="toggle-group">
           <button id="modeDelivery" class="toggle-btn active" type="button">Delivery</button>
-          <button id="modeCollect" class="toggle-btn" type="button">Call &amp; Collect</button>
+          <button id="modeCollect" class="toggle-btn" type="button">Pickup</button>
         </div>
 
         <div id="cartItemsList" class="cart-items-list"></div>
 
         <form id="orderForm">
           <div class="form-field">
-            <label for="customerName">Your Name</label>
-            <input id="customerName" type="text" required placeholder="e.g. Thabo" />
+            <label for="customerName">Name</label>
+            <input id="customerName" type="text" required placeholder="Your name" />
           </div>
           <div class="form-field">
-            <label for="customerPhone">Phone / WhatsApp Number</label>
-            <input id="customerPhone" type="tel" required placeholder="e.g. 072 000 0000" />
+            <label for="customerPhone">Phone number</label>
+            <input id="customerPhone" type="tel" required placeholder="072 000 0000" />
           </div>
 
           <div id="addressField">
             <div class="form-field">
-              <label for="deliveryZoneSelect">Area / Zone (Distance from 7527 Silver Ave)</label>
+              <label for="deliveryZoneSelect">Area</label>
               <select id="deliveryZoneSelect"></select>
             </div>
             <div class="form-field">
-              <label for="customerAddress">Street Address &amp; Landmark</label>
+              <label for="customerAddress">Street address &amp; landmark</label>
               <input id="customerAddress" type="text" required placeholder="e.g. 42 Platinum Rd, near tuckshop" />
             </div>
-            <div id="distanceCalcBox" class="distance-box tabular"></div>
+            <div id="distanceCalcBox" class="distance-line tabular"></div>
           </div>
 
           <div class="form-field">
-            <label for="orderNotes">Kitchen Note (Optional)</label>
-            <input id="orderNotes" type="text" placeholder="e.g. Less atchar, extra spice on chips" />
+            <label for="orderNotes">Note for kitchen (optional)</label>
+            <input id="orderNotes" type="text" placeholder="Any preferences or gate instructions" />
           </div>
 
           <div class="form-field">
-            <label for="paymentMethod">Payment Method</label>
+            <label for="paymentMethod">Payment</label>
             <select id="paymentMethod">
-              <option value="Cash">Cash on Delivery / Collection</option>
-              <option value="Card Machine">Card Machine on Delivery / Collection</option>
+              <option value="Cash">Cash</option>
+              <option value="Card Machine">Card machine</option>
             </select>
           </div>
 
@@ -436,7 +416,7 @@
               <span id="subtotalText">R0</span>
             </div>
             <div class="totals-row">
-              <span id="deliveryLabel">Delivery Fee</span>
+              <span id="deliveryLabel">Delivery</span>
               <span id="deliveryText">R0</span>
             </div>
             <div class="totals-row grand">
@@ -445,22 +425,19 @@
             </div>
           </div>
 
-          <button id="placeOrderBtn" type="submit" class="btn-primary" style="width: 100%;">Place Order</button>
+          <button id="placeOrderBtn" type="submit" class="btn-primary" style="width: 100%;">Place order</button>
         </form>
       </div>
 
-      <!-- Order Journey Tracker -->
+      <!-- 3. Order Status Tracker -->
       <div id="trackerView" class="hidden">
-        <p id="trackerHeadline" style="font-weight: 700; font-size: 1.05rem;">Order Received</p>
-        <p id="trackerSubtext" style="font-size: 0.875rem; color: var(--text-muted); margin-top: 2px;">
-          The kitchen has your ticket.
+        <p id="trackerHeadline" style="font-weight: 700; font-size: 1.15rem;">Order received</p>
+        <p id="trackerSubtext" style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 4px;">
+          Estimated arrival in 20–30 min
         </p>
 
         <div id="orderStepper" class="stepper"></div>
-
-        <!-- 15-Minute Frictionless Finalization & Issue Window -->
         <div id="finalizationBox" class="finalization-box hidden"></div>
-
         <div id="trackerMeta" class="tracker-meta"></div>
 
         <div class="tracker-actions">
@@ -468,19 +445,18 @@
             Send on WhatsApp
           </a>
           <button id="simulateStepBtn" class="btn-secondary" type="button">
-            Simulate Next Stage
+            Advance status
           </button>
           <button id="newOrderBtn" class="btn-primary" type="button">
-            New Order
+            Done
           </button>
         </div>
       </div>
 
-      <!-- Order Lookup View (Track Existing Order without re-ordering) -->
+      <!-- 4. Orders Lookup -->
       <div id="lookupView" class="hidden">
-        <p class="muted-note" style="margin-bottom: 12px;">Enter your Order # or phone number, or tap an active demo order below to inspect its live journey.</p>
         <form id="lookupOrderForm" class="lookup-form">
-          <input id="lookupQueryInput" type="text" placeholder="Order # (e.g. 1040) or phone number" aria-label="Order number or phone" />
+          <input id="lookupQueryInput" type="text" placeholder="Order number or phone" aria-label="Order number or phone" />
           <button class="btn-primary btn-sm" type="submit">Find</button>
         </form>
         <p id="lookupErrorText" class="lookup-error hidden">No matching order found.</p>
@@ -489,7 +465,6 @@
     </div>
   </div>
 
-  <!-- Solid Action Feedback Toast -->
   <div id="appToast" class="app-toast hidden" role="status" aria-live="polite"></div>
 
   <script src="https://unpkg.com/lucide@1.91.0/dist/umd/lucide.min.js"></script>
