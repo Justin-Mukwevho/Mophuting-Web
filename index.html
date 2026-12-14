@@ -10,61 +10,160 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="site-header">
-    <div class="utility-bar">
-      <span id="storeStatus" class="status-pill open">Open Now</span>
-      <span class="delivery-rule">
-        Free delivery on <strong>R75+</strong> · R12 under R75 around Platinum
-      </span>
-    </div>
-
-    <div class="hero-inner">
-      <h1 class="brand-title">Mma Mophuting's Kitchen</h1>
-      <p class="brand-tagline">Good Food • Great Flavour • Always Fresh</p>
-      <div class="hero-meta">
-        <span><i data-lucide="map-pin" class="icon"></i> 7527 Silver Avenue, Gaufi le African Shop</span>
-        <a href="tel:0621229048"><i data-lucide="phone" class="icon"></i> 062 122 9048</a>
-        <span id="todayHours"><i data-lucide="clock" class="icon"></i> Mon–Thu: 06:00 – 20:00</span>
+  <!-- Demo Role Switcher -->
+  <div class="role-bar">
+    <div class="role-bar-inner">
+      <span class="role-bar-label">Demo View:</span>
+      <div class="role-tabs">
+        <button class="role-btn active" data-role="customer" type="button">Customer</button>
+        <button class="role-btn" data-role="kitchen" type="button">Kitchen</button>
+        <button class="role-btn" data-role="driver" type="button">Driver</button>
+        <button class="role-btn" data-role="manager" type="button">Manager</button>
       </div>
     </div>
-    <div class="geometric-trim" aria-hidden="true"></div>
-  </header>
-
-  <nav class="category-nav" aria-label="Menu categories">
-    <div id="categoryTabs" class="category-nav-inner"></div>
-  </nav>
-
-  <main id="menuContainer" class="container"></main>
-
-  <footer class="site-footer">
-    <div>
-      <strong>Mma Mophuting's Kitchen</strong>
-      <p style="margin-top: 6px;">7527 Silver Avenue, Gaufi le African Shop</p>
-      <p>Call or WhatsApp: <a href="tel:0621229048" style="color: inherit; font-weight: 600;">062 122 9048</a></p>
-    </div>
-    <div>
-      <strong>Trading Hours</strong>
-      <ul class="hours-list tabular">
-        <li><span>Mon – Thu</span><span>06:00 – 20:00</span></li>
-        <li><span>Friday</span><span>06:00 – 22:00</span></li>
-        <li><span>Saturday</span><span>08:30 – 22:00</span></li>
-        <li><span>Sunday</span><span>08:30 – 20:00</span></li>
-      </ul>
-    </div>
-  </footer>
-
-  <!-- Sticky Cart Bar -->
-  <div id="cartBar" class="cart-bar hidden">
-    <div class="cart-bar-info">
-      <span id="cartBarSummary" class="cart-bar-summary tabular">0 items · R0</span>
-      <span id="cartBarHint" class="cart-bar-hint">Add R75 more for free delivery</span>
-    </div>
-    <button id="openCheckoutBtn" class="btn-primary" type="button">
-      View Order <i data-lucide="arrow-right" class="icon"></i>
-    </button>
   </div>
 
-  <!-- Checkout & Order Journey Modal -->
+  <!-- ================= CUSTOMER VIEW ================= -->
+  <div id="view-customer" class="role-view">
+    <header class="site-header">
+      <div class="utility-bar">
+        <span id="storeStatus" class="status-pill open">Open Now</span>
+        <span class="delivery-rule">
+          Free delivery on <strong>R75+</strong> · R12 under R75 around Platinum
+        </span>
+      </div>
+
+      <div class="hero-inner">
+        <h1 class="brand-title">Mma Mophuting's Kitchen</h1>
+        <p class="brand-tagline">Good Food • Great Flavour • Always Fresh</p>
+        <div class="hero-meta">
+          <span><i data-lucide="map-pin" class="icon"></i> 7527 Silver Avenue, Gaufi le African Shop</span>
+          <a href="tel:0621229048"><i data-lucide="phone" class="icon"></i> 062 122 9048</a>
+          <span id="todayHours"><i data-lucide="clock" class="icon"></i> Mon–Thu: 06:00 – 20:00</span>
+        </div>
+      </div>
+      <div class="geometric-trim" aria-hidden="true"></div>
+    </header>
+
+    <!-- Active Order Re-open Banner -->
+    <div id="activeOrderBanner" class="active-order-banner hidden">
+      <div class="active-order-inner">
+        <span id="activeOrderText">Order #0000 · Received</span>
+        <button id="reopenTrackerBtn" class="btn-secondary btn-sm" type="button">Track Order</button>
+      </div>
+    </div>
+
+    <nav class="category-nav" aria-label="Menu categories">
+      <div id="categoryTabs" class="category-nav-inner"></div>
+    </nav>
+
+    <main class="container">
+      <div class="search-wrap">
+        <i data-lucide="search" class="icon search-icon"></i>
+        <input id="menuSearch" type="search" placeholder="Search kotas, dagwoods, russian, pap..." />
+      </div>
+      <div id="menuContainer"></div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <strong>Mma Mophuting's Kitchen</strong>
+        <p style="margin-top: 6px;">7527 Silver Avenue, Gaufi le African Shop</p>
+        <p>Call or WhatsApp: <a href="tel:0621229048" style="color: inherit; font-weight: 600;">062 122 9048</a></p>
+      </div>
+      <div>
+        <strong>Trading Hours</strong>
+        <ul class="hours-list tabular">
+          <li><span>Mon – Thu</span><span>06:00 – 20:00</span></li>
+          <li><span>Friday</span><span>06:00 – 22:00</span></li>
+          <li><span>Saturday</span><span>08:30 – 22:00</span></li>
+          <li><span>Sunday</span><span>08:30 – 20:00</span></li>
+        </ul>
+      </div>
+    </footer>
+
+    <!-- Sticky Cart Bar -->
+    <div id="cartBar" class="cart-bar hidden">
+      <div class="cart-bar-info">
+        <span id="cartBarSummary" class="cart-bar-summary tabular">0 items · R0</span>
+        <span id="cartBarHint" class="cart-bar-hint">Add R75 more for free delivery</span>
+      </div>
+      <button id="openCheckoutBtn" class="btn-primary" type="button">
+        View Order <i data-lucide="arrow-right" class="icon"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= KITCHEN VIEW ================= -->
+  <div id="view-kitchen" class="role-view hidden">
+    <div class="ops-header ops-dark">
+      <div class="ops-header-inner">
+        <div>
+          <h2 class="ops-title">Kitchen Display</h2>
+          <p class="ops-subtitle">Active tickets ordered oldest first</p>
+        </div>
+        <span id="kitchenCountBadge" class="status-pill open tabular">0 Active</span>
+      </div>
+    </div>
+    <main class="container">
+      <div id="kitchenBoard" class="ops-grid"></div>
+    </main>
+  </div>
+
+  <!-- ================= DRIVER VIEW ================= -->
+  <div id="view-driver" class="role-view hidden">
+    <div class="ops-header">
+      <div class="ops-header-inner">
+        <div>
+          <h2 class="ops-title">Delivery Queue</h2>
+          <p class="ops-subtitle">Platinum area deliveries &amp; cash/card collection</p>
+        </div>
+        <span id="driverCountBadge" class="status-pill open tabular">0 Pending</span>
+      </div>
+    </div>
+    <main class="container">
+      <div id="driverBoard" class="ops-grid"></div>
+    </main>
+  </div>
+
+  <!-- ================= MANAGER VIEW ================= -->
+  <div id="view-manager" class="role-view hidden">
+    <div class="ops-header">
+      <div class="ops-header-inner">
+        <div>
+          <h2 class="ops-title">Manager Overview</h2>
+          <p class="ops-subtitle">Today's sales, top items, and live order log</p>
+        </div>
+        <button id="resetDemoBtn" class="btn-secondary btn-sm" type="button">Reset Demo Data</button>
+      </div>
+    </div>
+    <main class="container">
+      <div id="managerKpis" class="kpi-grid"></div>
+      <section class="panel-card">
+        <h3 class="panel-title">Top Selling Items</h3>
+        <div id="managerTopItems" class="top-items-list"></div>
+      </section>
+      <section class="panel-card">
+        <h3 class="panel-title">All Orders</h3>
+        <div class="table-wrap">
+          <table class="orders-table tabular">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Type</th>
+                <th>Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="managerOrderLog"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= CHECKOUT & TRACKER MODAL ================= -->
   <div id="checkoutModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -74,7 +173,7 @@
         </button>
       </div>
 
-      <!-- Checkout View -->
+      <!-- Checkout Form -->
       <div id="checkoutView">
         <div class="toggle-group">
           <button id="modeDelivery" class="toggle-btn active" type="button">Delivery</button>
@@ -99,8 +198,8 @@
           <div class="form-field">
             <label for="paymentMethod">Payment Method</label>
             <select id="paymentMethod">
-              <option value="Cash on Delivery">Cash on Delivery / Collection</option>
-              <option value="Card Machine on Delivery">Card Machine on Delivery / Collection</option>
+              <option value="Cash">Cash on Delivery / Collection</option>
+              <option value="Card Machine">Card Machine on Delivery / Collection</option>
             </select>
           </div>
 
@@ -119,13 +218,11 @@
             </div>
           </div>
 
-          <button type="submit" class="btn-primary" style="width: 100%;">
-            Place Order
-          </button>
+          <button type="submit" class="btn-primary" style="width: 100%;">Place Order</button>
         </form>
       </div>
 
-      <!-- Order Journey Tracker View -->
+      <!-- Order Journey Tracker -->
       <div id="trackerView" class="hidden">
         <p id="trackerHeadline" style="font-weight: 700; font-size: 1.05rem;">Order Received</p>
         <p id="trackerSubtext" style="font-size: 0.875rem; color: var(--text-muted); margin-top: 2px;">
@@ -136,11 +233,14 @@
         <div id="trackerMeta" class="tracker-meta"></div>
 
         <div class="tracker-actions">
+          <a id="whatsappOrderLink" href="#" target="_blank" rel="noopener" class="btn-secondary">
+            Send on WhatsApp
+          </a>
           <button id="simulateStepBtn" class="btn-secondary" type="button">
             Simulate Next Stage
           </button>
           <button id="newOrderBtn" class="btn-primary" type="button">
-            Start New Order
+            New Order
           </button>
         </div>
       </div>
